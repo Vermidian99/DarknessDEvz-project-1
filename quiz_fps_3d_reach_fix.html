@@ -1,0 +1,1289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUIZ RUSH</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#07111f;--panel:#101f33;--panel2:#142941;--cyan:#43dcff;--blue:#287cff;--muted:#8ca5bd;--line:#29445f}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#15385a 0%,#07111f 55%);color:#eef8ff;font-family:Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}
+button{cursor:pointer}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid #29445f;background:#081525eF;position:sticky;top:0;z-index:20;gap:12px}
+.logo{font-weight:1000;font-size:25px;letter-spacing:2px;color:white}.logo span{color:var(--cyan)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.small-btn{background:transparent;border:1px solid var(--line);color:#b9d6ed;padding:10px 14px;font-weight:900;letter-spacing:1px}
+nav button:hover,nav button.active{background:#163756;border-color:var(--cyan);color:white}
+.stats-top{color:var(--cyan);font-weight:900;font-size:13px;white-space:nowrap}
+main{max-width:1250px;margin:auto;padding:28px 20px 70px}
+.screen{display:none}.screen.active{display:block}
+.panel{background:linear-gradient(145deg,#142a42,#0d1c2e);border:1px solid var(--line);padding:22px;box-shadow:0 12px 35px #0004}
+h1{font-size:clamp(35px,6vw,66px);margin:8px 0;letter-spacing:-2px}
+h2{margin:0 0 16px;font-size:24px}
+h3{margin:8px 0}
+p{color:#b0c6d9;line-height:1.6}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:1000;letter-spacing:3px}
+.primary{background:linear-gradient(100deg,#168eff,#36d6ff);color:#001629;border:0;padding:14px 23px;font-weight:1000;letter-spacing:1px;box-shadow:0 0 22px #25baff44}
+.primary:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.secondary{background:#18324e;border:1px solid #3b5d7c;color:white;padding:12px 18px;font-weight:900}
+.home-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:20px}
+.hero{min-height:330px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(115deg,#102c48,#10203b 60%,#172e4c);position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:9%;top:18%;font-size:150px;color:#36cfff17;transform:rotate(20deg)}
+.hero p{max-width:570px}
+.home-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#0b1b2d;border:1px solid var(--line);padding:18px}
+.stat strong{display:block;color:var(--cyan);font-size:28px;margin-top:8px}
+.stat span{font-size:11px;color:var(--muted);font-weight:900;letter-spacing:1px}
+select{background:#0b1b2d;border:1px solid var(--line);color:white;padding:12px;width:100%;margin:10px 0 16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.section-head h2{margin:0}
+.plane-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.plane-card{background:linear-gradient(145deg,#142a42,#0b192a);border:1px solid #29445f;padding:15px;display:flex;flex-direction:column;gap:9px;min-width:0;position:relative;overflow:hidden}
+.plane-card:hover{border-color:#43dcff;transform:translateY(-3px)}
+.plane-card.phoenix-card{border-color:#ff762c;box-shadow:0 0 18px #ff4a1b44,inset 0 0 25px #ff4a1b0c;animation:phoenixGlow 2s infinite alternate}
+.plane-card.dragon-card{border-color:#38e3a5;box-shadow:0 0 18px #20d99b35,inset 0 0 25px #20d99b0c}
+@keyframes phoenixGlow{from{box-shadow:0 0 8px #ff4a1b33}to{box-shadow:0 0 25px #ff4a1b99}}
+.plane-preview{height:105px;display:grid;place-items:center;background:linear-gradient(130deg,#0b1c30,#142c46);overflow:hidden}
+.plane-preview svg{width:90%;height:95px;overflow:visible}
+.tag{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:900}
+.rarity{display:inline-block;font-size:11px;font-weight:1000;letter-spacing:1.5px;padding:6px 9px;border:1px solid currentColor;width:fit-content;text-transform:uppercase}
+.rarity-Common{color:#c4d0dc}.rarity-Uncommon{color:#55e68b}.rarity-Rare{color:#50aaff}.rarity-Epic{color:#c18aff}
+.rarity-Legendary{color:#ffb52e;background:#ff8a1518;box-shadow:0 0 14px #ff761b66}
+.plane-card button{margin-top:auto}
+.price{color:#ffdc79;font-weight:900}
+.phoenix-plane{filter:drop-shadow(0 0 7px #ff671f);animation:phoenixHover .65s ease-in-out infinite alternate}
+@keyframes phoenixHover{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+.phoenix-flame{transform-origin:center;animation:flameFlicker .16s infinite alternate}
+@keyframes flameFlicker{from{opacity:.65;transform:scaleX(.88) scaleY(.92)}to{opacity:1;transform:scaleX(1.12) scaleY(1.08)}}
+.dragon-plane{overflow:visible;filter:drop-shadow(0 0 5px #45e7b1) drop-shadow(0 0 13px #0b8f70);animation:dragonFlight 2.4s ease-in-out infinite}
+.dragon-body{transform-origin:116px 57px;animation:dragonSway 2.1s ease-in-out infinite alternate}
+.dragon-mane{animation:dragonMane .65s ease-in-out infinite alternate;transform-origin:center}
+.dragon-aura{animation:dragonAura 2s ease-in-out infinite alternate}
+.dragon-whisker{stroke:#f6d77a;stroke-width:1.25;fill:none;stroke-linecap:round}
+@keyframes dragonFlight{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes dragonSway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes dragonMane{from{opacity:.72}to{opacity:1}}
+@keyframes dragonAura{from{opacity:.3}to{opacity:.85}}
+.race-scroll{width:100%;overflow-x:auto;padding:8px 2px}
+.race-layout{display:grid;grid-template-columns:minmax(420px,1.15fr) minmax(320px,.85fr);gap:18px;min-width:790px;align-items:start}
+.race-track-column{grid-column:1;grid-row:1}
+.question-box{grid-column:2;grid-row:1;position:sticky;top:95px}
+.track{background:linear-gradient(180deg,#173755,#10253d);border:1px solid #3a5875;padding:16px;margin-top:10px}
+.track-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:2px;margin-bottom:10px}
+.lane{height:76px;border-bottom:1px dashed #49647d;position:relative;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,#ffffff05,transparent 42%,#ffffff03)}
+.lane:last-child{border-bottom:0}
+.lane-name{position:absolute;left:5px;top:4px;color:#8ca9c4;font-size:10px;font-weight:900;z-index:2}
+.lane-track{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff1c}
+.racer{position:absolute;left:0;top:10px;width:122px;height:56px;transition:left .2s;z-index:3;isolation:isolate}
+.racer svg{position:relative;width:100%;height:100%;overflow:visible;z-index:2;filter:drop-shadow(0 3px 3px #0009) drop-shadow(0 0 5px var(--trail-color));animation:racePlaneFloat 1.35s ease-in-out infinite}
+.racer-trail{position:absolute;z-index:1;right:76%;top:50%;width:170px;height:22px;transform:translateY(-50%);border-radius:100%;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--trail-color) 10%,transparent) 28%,color-mix(in srgb,var(--trail-color) 50%,transparent) 72%,var(--trail-color) 100%);filter:blur(6px);opacity:.82;animation:trailPulse .7s ease-in-out infinite alternate;pointer-events:none}
+.racer-trail:before,.racer-trail:after{content:"";position:absolute;right:4px;height:2px;border-radius:10px;background:linear-gradient(90deg,transparent,var(--trail-color));opacity:.8}
+.racer-trail:before{width:145px;top:-9px;transform:rotate(-4deg)}
+.racer-trail:after{width:125px;top:10px;transform:rotate(4deg)}
+.racer-streaks{position:absolute;z-index:0;right:78%;top:50%;width:205px;height:42px;transform:translateY(-50%);background:repeating-linear-gradient(180deg,transparent 0 7px,color-mix(in srgb,var(--trail-color) 48%,transparent) 8px 9px,transparent 10px 15px);mask-image:linear-gradient(90deg,transparent,#000 65%);opacity:.5;animation:streakMove .32s linear infinite}
+.racer.player-racer svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px var(--trail-color)) drop-shadow(0 0 17px var(--trail-color))}
+.racer.phoenix-racer .racer-trail{height:28px;filter:blur(8px);opacity:1}
+.racer.dragon-racer .racer-trail{height:19px;filter:blur(5px);opacity:.95}
+@keyframes racePlaneFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes trailPulse{from{opacity:.48;transform:translateY(-50%) scaleX(.82)}to{opacity:.95;transform:translateY(-50%) scaleX(1.08)}}
+@keyframes streakMove{from{background-position:0 0}to{background-position:0 15px}}
+.finish{position:absolute;right:13px;top:0;bottom:0;width:5px;background:repeating-linear-gradient(0deg,#fff 0 7px,#101820 7px 14px);z-index:1}
+.question-box{padding:22px;background:linear-gradient(145deg,#152b43,#0b192a);border:1px solid #315170}
+.question-meta{display:flex;justify-content:space-between;color:var(--cyan);font-size:11px;font-weight:1000;letter-spacing:2px}
+.question-text{font-size:22px;font-weight:900;line-height:1.4;margin:25px 0}
+.answers{display:grid;gap:10px}
+.answer{background:#18324d;border:1px solid #3a5977;color:white;text-align:left;padding:15px;font-weight:800;transition:.15s}
+.answer:hover{background:#22517a;border-color:var(--cyan)}
+.answer:disabled{opacity:.65;cursor:default}
+.answer.correct{background:#14583e;border-color:#55e68b}
+.answer.wrong{background:#702c38;border-color:#ff6378}
+.progress-line{height:8px;background:#203a53;margin:15px 0 4px;overflow:hidden}
+.progress-line div{height:100%;width:0;background:linear-gradient(90deg,#168eff,#43dcff);transition:width .2s}
+.feedback{min-height:25px;margin-top:12px;font-weight:900}
+.timer{color:#ffdb7c;font-weight:900}
+.result-hero{text-align:center;padding:40px 20px}
+.result-hero strong{font-size:54px;color:var(--cyan);display:block}
+.result-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}
+.result-stats .stat{min-width:130px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filter-row select{width:auto;min-width:150px;margin:0}
+.leaderboard{width:100%;border-collapse:collapse}
+.leaderboard td,.leaderboard th{text-align:left;padding:13px;border-bottom:1px solid var(--line)}
+.leaderboard th{color:var(--cyan);font-size:11px;letter-spacing:1px}
+.muted{color:var(--muted)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#143754;border:1px solid var(--cyan);padding:12px 20px;z-index:99;display:none;box-shadow:0 0 25px #22baff44}
+@media(max-width:700px){
+ header{padding:10px 12px;height:auto;flex-wrap:wrap}
+ .logo{font-size:20px}
+ nav{order:3;width:100%;overflow-x:auto}
+ nav button{padding:9px;font-size:11px}
+ main{padding:18px 12px}
+ .home-grid{grid-template-columns:1fr}
+ .hero{min-height:300px;padding:20px}
+}
+
+/* QUIZ GAME HUB */
+header{position:relative}
+header .logo{font-size:23px}
+.exit-game{display:none;background:#182d43;border:1px solid #54708b;color:#fff;border-radius:12px;width:42px;height:42px;font-size:30px;line-height:1}
+body.in-game .exit-game{display:block}
+body.in-game header{position:sticky}
+.hub-welcome{text-align:center;padding:42px 10px 30px;position:relative}
+.hub-welcome h1{font-size:clamp(38px,7vw,76px);letter-spacing:-3px}
+.hub-welcome h1 span{color:var(--cyan)}
+.hub-welcome p{margin:8px auto;max-width:550px}
+.hub-xp{display:inline-block;margin-top:12px;padding:9px 17px;border:1px solid #2e5878;background:#0c2035;border-radius:30px;color:#ffe18a;font-weight:1000}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:570px;margin:22px auto}
+.hub-game{width:100%;aspect-ratio:1/1;min-height:0;border:1px solid #345879;border-radius:18px;color:white;background:linear-gradient(145deg,#142e4a,#0b1b2d);padding:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;box-shadow:0 14px 35px #0004;transition:.2s}
+.hub-game:hover{transform:translateY(-7px) scale(1.015);border-color:var(--cyan);box-shadow:0 15px 45px #1baaff30}
+.hub-game strong{font-size:16px;letter-spacing:1px}
+.hub-game small{display:none;color:#a9c2d9;font-size:13px}
+.hub-game i{display:none;font-style:normal;color:var(--cyan);font-size:11px;font-weight:1000;letter-spacing:2px;margin-top:10px}
+.hub-icon{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;font-size:45px;background:linear-gradient(145deg,#24659b,#102b4a);box-shadow:inset 0 2px 10px #ffffff30,0 8px 22px #0005;text-shadow:0 4px 8px #0008}
+.quiz-game .hub-icon{color:#b9efff;background:linear-gradient(145deg,#257fba,#16355b)}
+.chess-game .hub-icon{color:#f5e9cc;background:linear-gradient(145deg,#98734c,#49321f)}
+.blast-game .hub-icon{color:#fff;background:linear-gradient(145deg,#a44aff,#4a269b)}
+.game-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.screen:not(#home){padding-bottom:20px}
+.chess-layout{display:grid;grid-template-columns:minmax(280px,560px) minmax(200px,1fr);gap:22px;align-items:start}
+.chess-board{width:100%;max-width:560px;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:7px solid #34281f;border-radius:8px;overflow:hidden;box-shadow:0 15px 35px #0006}
+.chess-square{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:100%;height:100%;min-width:0;min-height:0;margin:0;border:0;padding:0;display:grid;place-items:center;position:relative;overflow:hidden;font-size:clamp(25px,5.2vw,54px);line-height:1;touch-action:manipulation;cursor:pointer;outline-offset:-3px;user-select:none;-webkit-user-select:none}
+.chess-square.light{background:#ead9b9;color:#171717}.chess-square.dark{background:#8c6247;color:#fff}
+.chess-square.selected{box-shadow:inset 0 0 0 4px #ffe45b;z-index:2}
+.chess-square.legal:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#16b96fbb;box-shadow:0 0 0 2px #ffffff55;pointer-events:none}
+.chess-square.capture:after{content:"";position:absolute;inset:4px;border:4px solid #16b96fdd;border-radius:50%;pointer-events:none}
+.chess-square .piece{display:block;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 1px #0006);z-index:1}
+.chess-side{min-width:0}.chess-status{font-size:20px;font-weight:1000;color:var(--cyan);padding:14px;background:#0b1b2d;border:1px solid var(--line)}
+.chess-moves{min-height:110px;max-height:240px;overflow:auto;padding:14px;background:#0b1b2d;border:1px solid var(--line);color:#c5d8e9;line-height:1.9;margin:14px 0}
+.blast-layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,.85fr);gap:24px;align-items:start}
+.blast-board{width:min(100%,520px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:9px;background:#09182a;border:1px solid #315170;border-radius:14px}
+.blast-cell{border:1px solid #29425d;border-radius:5px;background:#142940;aspect-ratio:1;padding:0;min-width:0}
+.blast-cell.filled{background:linear-gradient(145deg,#56dfff,#2577d8);border-color:#9cecff;box-shadow:inset 0 2px 5px #fff5,0 2px 7px #0005}
+.blast-cell.preview{background:#55e6a1;border-color:#c2ffe0}
+.blast-cell.invalid-preview{background:#ff6678;border-color:#ffc1c9}
+.blast-score{color:#f9d879;font-weight:1000;letter-spacing:1px}
+.question-card{background:#0b1b2d;border:1px solid #315170;border-radius:14px;padding:18px;margin-bottom:20px}
+.question-card h2{font-size:19px;line-height:1.4;margin:13px 0}
+.blast-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blast-answer{background:#1a3855;color:white;border:1px solid #3b5d7c;border-radius:8px;padding:11px;font-weight:800;text-align:left}
+.blast-answer:hover{border-color:var(--cyan);background:#24517a}
+.blast-answer:disabled{opacity:.6}
+.block-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.block-piece{background:#0b1b2d;border:1px solid #315170;border-radius:10px;padding:9px;min-height:88px;display:grid;place-items:center}
+.block-piece.selected{border-color:#f9d879;box-shadow:0 0 15px #f9d87955}
+.mini-shape{display:grid;gap:3px}
+.mini-dot{width:15px;height:15px;border-radius:3px;background:#51d7ff;box-shadow:inset 0 1px 3px #fff8}
+.block-piece:disabled{opacity:.3}
+
+/* Expanded quiz arcade */
+.hub-grid{max-width:900px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.survival-game .hub-icon{background:linear-gradient(145deg,#e34c65,#76283d)}
+.truefalse-game .hub-icon{background:linear-gradient(145deg,#28b98a,#12634d)}
+.tower-game .hub-icon{background:linear-gradient(145deg,#a778ff,#49309b)}
+.chess-board{grid-template-rows:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);}
+.chess-square{aspect-ratio:1/1;overflow:hidden;}
+.chess-square.light{background:#f5f5f5;color:#111}
+.chess-square.dark{background:#292929;color:#fff}
+.chess-square .piece{display:block;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(26px,5.3vw,55px);font-weight:900}
+.chess-square .piece.white-piece{color:#fff;text-shadow:1px 1px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,0 3px 4px #000b}
+.chess-square .piece.black-piece{color:#080808;text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,0 3px 4px #0008}
+.chess-team-key{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chess-team-key span{padding:7px 11px;border-radius:8px;font-weight:900;font-size:12px}
+.chess-team-key .white-key{background:#f5f5f5;color:#111;border:1px solid #999}
+.chess-team-key .black-key{background:#242424;color:#fff;border:1px solid #888}
+@media(max-width:760px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px}.chess-board{grid-template-rows:repeat(8,minmax(0,1fr))}}
+
+@media(max-width:760px){
+ .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px;gap:9px}
+ .hub-game{min-height:0;padding:7px;border-radius:13px;gap:7px}
+ .hub-game strong{font-size:clamp(10px,3vw,14px);letter-spacing:.3px}
+ .hub-icon{width:clamp(38px,12vw,58px);height:clamp(38px,12vw,58px);font-size:clamp(27px,8vw,40px);border-radius:12px}
+ .chess-layout,.blast-layout{grid-template-columns:1fr}
+ .chess-board{max-width:100%}
+ .chess-square{font-size:clamp(23px,8vw,45px)}
+ .blast-board{gap:3px;padding:5px}
+ .mini-dot{width:11px;height:11px}
+}
+
+/* CHESS BOARD SQUARE FIX: force a true 8 by 8 square grid at every width */
+#chess .chess-layout{grid-template-columns:minmax(0,560px) minmax(220px,1fr);align-items:start}
+#chess #chessBoard{
+  width:min(100%,560px)!important;
+  height:auto!important;
+  aspect-ratio:1 / 1!important;
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  grid-template-rows:repeat(8,minmax(0,1fr))!important;
+  grid-auto-flow:row;
+  grid-auto-rows:unset;
+  gap:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  justify-self:center;
+}
+#chess #chessBoard > .chess-square{
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:1 / 1;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden;
+}
+#chess .chess-layout > *{min-width:0}
+@media(max-width:760px){
+  #chess .chess-layout{grid-template-columns:minmax(0,1fr)!important}
+  #chess #chessBoard{width:min(100%,560px)!important}
+}
+
+
+/* 3D QUIZ FPS */
+.fps-wrap{max-width:1100px;margin:auto}
+.fps-hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fps-chip{background:#0b2035;border:1px solid #315775;border-radius:12px;padding:10px 14px;font-weight:900}
+#fpsCanvas{width:100%;height:min(65vh,590px);min-height:360px;display:block;background:#071522;border:1px solid #315775;border-radius:16px;cursor:crosshair;touch-action:none}
+.fps-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fps-question{font-size:clamp(17px,2.5vw,25px);font-weight:900}
+.fps-controls{color:#a9c2d9;font-size:12px;line-height:1.7}
+.fps-mobile{display:none;gap:8px}
+.fps-mobile button{background:#183653;color:white;border:1px solid #4a7598;border-radius:10px;padding:12px 17px;font-weight:900}
+@media(max-width:700px){#fpsCanvas{height:55vh;min-height:300px}.fps-mobile{display:flex}.fps-controls{font-size:11px}}
+
+
+.fps-wrap{position:relative}
+.fps-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:17px;border:1px solid #466c9b;box-shadow:0 0 0 1px #8d65ff22,0 18px 50px #0008}
+#fpsCanvas{border:0;border-radius:0;box-shadow:inset 0 0 90px #05091b66}
+.fps-question{position:absolute;z-index:3;left:50%;bottom:17px;transform:translateX(-50%);width:min(88%,760px);padding:13px 20px;text-align:center;font-size:clamp(15px,2.2vw,23px);line-height:1.25;color:#fff;background:linear-gradient(100deg,#101b35ee,#291d4eee,#101b35ee);border:1px solid #a78bfa;border-radius:13px;box-shadow:0 0 22px #8b5cf666,inset 0 1px #ffffff25;text-shadow:0 2px 5px #000;pointer-events:none}
+.fps-stage-label{position:absolute;z-index:2;top:14px;left:16px;color:#d4eaff;font-size:10px;font-weight:1000;letter-spacing:2px;text-shadow:0 2px 5px #000}
+.fps-stage-label span{color:#9c7cff}
+.fps-chip{box-shadow:inset 0 1px #ffffff15,0 5px 15px #0004}
+.fps-bottom{align-items:flex-start}
+.fps-controls{max-width:620px}
+.fps-mobile button:active{background:#6944a7;transform:scale(.95)}
+@media(max-width:700px){.fps-question{bottom:10px;width:94%;padding:10px 12px;font-size:15px}.fps-stage-label{font-size:9px}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">QUIZ<span>RUSH</span></div>
+ <div class="stats-top">⚡ <span id="topXP">0</span> XP</div>
+ <button id="exitGame" class="exit-game" onclick="exitGame()" aria-label="Exit game" title="Exit to game hub">×</button>
+</header>
+<main>
+<section id="home" class="screen active">
+ <div class="hub-welcome">
+  <div class="eyebrow">WELCOME TO THE ARCADE</div>
+  <h1>QUIZ GAME <span>HUB</span></h1>
+  <p>Choose a game. Play, answer questions, and unlock new things.</p>
+  <div class="hub-xp">⚡ <span id="hubXP">0</span> XP</div>
+ </div>
+ <div class="hub-grid">
+  <button class="hub-game quiz-game" onclick="openGame('quiz')">
+   <span class="hub-icon">✈</span><strong>QUIZ RUSH</strong><small>Race planes with your brain</small><i>PLAY GAME ↗</i>
+  </button>
+  <button class="hub-game chess-game" onclick="openGame('chess')">
+   <span class="hub-icon chess-icon">♟</span><strong>CHESS</strong><small>Challenge your strategy</small><i>PLAY GAME ↗</i>
+  </button>
+  <button class="hub-game blast-game" onclick="openGame('blast')">
+   <span class="hub-icon blast-icon">▦</span><strong>BLOCK BLAST</strong><small>Answer to earn new blocks</small><i>PLAY GAME ↗</i>
+  </button>
+  <button class="hub-game survival-game" onclick="openGame('survival')">
+   <span class="hub-icon">♥</span><strong>QUIZ SURVIVAL</strong><small>3 lives. How long can you last?</small><i>PLAY GAME ↗</i>
+  </button>
+  <button class="hub-game truefalse-game" onclick="openGame('truefalse')">
+   <span class="hub-icon">✓?</span><strong>TRUE OR FALSE</strong><small>Spot the correct facts</small><i>PLAY GAME ↗</i>
+  </button>
+  <button class="hub-game tower-game" onclick="openGame('tower')">
+   <span class="hub-icon">▤</span><strong>QUIZ TOWER</strong><small>Climb 10 floors with answers</small><i>PLAY GAME ↗</i>
+  </button>
+
+  <button class="hub-game" style="border-color:#9b68ff;background:linear-gradient(145deg,#35205d,#101c35)" onclick="openGame('fps')">
+   <span class="hub-icon" style="background:linear-gradient(145deg,#9a5cff,#38236e)">⌖</span><strong>QUIZ FPS 3D</strong><small>Explore and answer in first person</small><i>PLAY GAME ↗</i>
+  </button>
+ </div>
+</section>
+
+<section id="minigame" class="screen">
+ <div class="section-head">
+  <div><div class="eyebrow">QUIZ ARCADE</div><h1 id="miniTitle">QUIZ SURVIVAL</h1></div>
+  <div class="game-tools"><span class="secondary" id="miniProgress">ROUND 1</span><button class="secondary" onclick="startMiniGame(currentGame)">RESTART</button></div>
+ </div>
+ <div class="panel" style="max-width:850px;margin:auto">
+  <div class="stat-grid" style="margin-bottom:18px">
+   <div class="stat"><span id="miniStatLabel">LIVES</span><strong id="miniStat">♥ ♥ ♥</strong></div>
+   <div class="stat"><span>SCORE</span><strong id="miniScore">0</strong></div>
+  </div>
+  <div class="question-card">
+   <div class="eyebrow" id="miniCategory">GENERAL QUIZ</div>
+   <h2 id="miniQuestion">Get ready!</h2>
+   <div class="blast-answers" id="miniAnswers"></div>
+   <div class="feedback" id="miniFeedback">Choose the correct answer.</div>
+  </div>
+  <div id="miniResult" style="display:none;text-align:center;padding:20px">
+   <h2 id="miniResultTitle">GAME OVER</h2><p id="miniResultText"></p>
+   <button class="primary" onclick="startMiniGame(currentGame)">PLAY AGAIN</button>
+   <button class="secondary" onclick="exitGame()">BACK TO HUB</button>
+  </div>
+ </div>
+</section>
+
+
+<section id="fps" class="screen">
+ <div class="section-head"><div><div class="eyebrow">FIRST-PERSON ARCADE</div><h1>QUIZ FPS <span style="color:#ad7aff">3D</span></h1></div>
+  <div class="game-tools"><button class="secondary" onclick="startFPS()">RESTART</button></div>
+ </div>
+ <div class="fps-wrap panel">
+  <div class="fps-hud">
+   <div class="fps-chip">SCORE <b id="fpsScore">0</b></div>
+   <div class="fps-chip">STREAK <b id="fpsStreak">0</b></div>
+   <div class="fps-chip">ROUND <b id="fpsRound">1</b>/10</div>
+   <div class="fps-chip">⚡ XP <b id="fpsEarned">0</b></div>
+  </div>
+  <div class="fps-stage">
+   <canvas id="fpsCanvas" width="1000" height="560" aria-label="3D first person quiz arena"></canvas>
+   <div class="fps-question" id="fpsQuestion">Loading arena…</div>
+   <div class="fps-stage-label">QUIZ ARENA <span>•</span> FIND THE RIGHT ANSWER</div>
+  </div>
+  <div class="fps-bottom">
+   <div class="fps-controls">WASD / ARROWS: MOVE · MOUSE: LOOK · CLICK / SPACE: TAG<br>Find the glowing answer panels and aim at the correct one. <button class="secondary" style="margin-top:7px;padding:7px 11px" onclick="fpsLockMouse()">LOCK MOUSE</button></div>
+   <div class="fps-mobile">
+    <button ontouchstart="fpsTouchMove('forward',true)" ontouchend="fpsTouchMove('forward',false)">▲</button>
+    <button ontouchstart="fpsTouchMove('left',true)" ontouchend="fpsTouchMove('left',false)">◀</button>
+    <button ontouchstart="fpsTouchMove('back',true)" ontouchend="fpsTouchMove('back',false)">▼</button>
+    <button ontouchstart="fpsTouchMove('right',true)" ontouchend="fpsTouchMove('right',false)">▶</button>
+    <button onclick="fpsShoot()">TAG</button>
+   </div>
+  </div>
+  <div id="fpsMessage" class="feedback">Aim at an answer panel and click to tag it!</div>
+  <div id="fpsResult" style="display:none;text-align:center;padding:20px">
+   <h2 id="fpsResultTitle">ARENA COMPLETE</h2><p id="fpsResultText"></p>
+   <button class="primary" onclick="startFPS()">PLAY AGAIN</button>
+   <button class="secondary" onclick="exitGame()">BACK TO HUB</button>
+  </div>
+ </div>
+</section>
+
+<section id="chess" class="screen">
+ <div class="section-head"><div><div class="eyebrow">STRATEGY GAME</div><h1>CHESS</h1></div>
+  <div class="game-tools">
+   <span class="secondary" style="display:inline-flex;align-items:center">2 PLAYERS · SAME DEVICE</span>
+   <button class="secondary" onclick="resetChess()">NEW GAME</button>
+  </div>
+ </div>
+ <div class="chess-layout panel">
+  <div class="chess-board" id="chessBoard" aria-label="Chess board"><button class="chess-square light" onclick="clickChessSquare('a8')" aria-label="a8"><span class="piece">♜</span></button><button class="chess-square dark" onclick="clickChessSquare('b8')" aria-label="b8"><span class="piece">♞</span></button><button class="chess-square light" onclick="clickChessSquare('c8')" aria-label="c8"><span class="piece">♝</span></button><button class="chess-square dark" onclick="clickChessSquare('d8')" aria-label="d8"><span class="piece">♛</span></button><button class="chess-square light" onclick="clickChessSquare('e8')" aria-label="e8"><span class="piece">♚</span></button><button class="chess-square dark" onclick="clickChessSquare('f8')" aria-label="f8"><span class="piece">♝</span></button><button class="chess-square light" onclick="clickChessSquare('g8')" aria-label="g8"><span class="piece">♞</span></button><button class="chess-square dark" onclick="clickChessSquare('h8')" aria-label="h8"><span class="piece">♜</span></button><button class="chess-square dark" onclick="clickChessSquare('a7')" aria-label="a7"><span class="piece">♟</span></button><button class="chess-square light" onclick="clickChessSquare('b7')" aria-label="b7"><span class="piece">♟</span></button><button class="chess-square dark" onclick="clickChessSquare('c7')" aria-label="c7"><span class="piece">♟</span></button><button class="chess-square light" onclick="clickChessSquare('d7')" aria-label="d7"><span class="piece">♟</span></button><button class="chess-square dark" onclick="clickChessSquare('e7')" aria-label="e7"><span class="piece">♟</span></button><button class="chess-square light" onclick="clickChessSquare('f7')" aria-label="f7"><span class="piece">♟</span></button><button class="chess-square dark" onclick="clickChessSquare('g7')" aria-label="g7"><span class="piece">♟</span></button><button class="chess-square light" onclick="clickChessSquare('h7')" aria-label="h7"><span class="piece">♟</span></button><button class="chess-square light" onclick="clickChessSquare('a6')" aria-label="a6"></button><button class="chess-square dark" onclick="clickChessSquare('b6')" aria-label="b6"></button><button class="chess-square light" onclick="clickChessSquare('c6')" aria-label="c6"></button><button class="chess-square dark" onclick="clickChessSquare('d6')" aria-label="d6"></button><button class="chess-square light" onclick="clickChessSquare('e6')" aria-label="e6"></button><button class="chess-square dark" onclick="clickChessSquare('f6')" aria-label="f6"></button><button class="chess-square light" onclick="clickChessSquare('g6')" aria-label="g6"></button><button class="chess-square dark" onclick="clickChessSquare('h6')" aria-label="h6"></button><button class="chess-square dark" onclick="clickChessSquare('a5')" aria-label="a5"></button><button class="chess-square light" onclick="clickChessSquare('b5')" aria-label="b5"></button><button class="chess-square dark" onclick="clickChessSquare('c5')" aria-label="c5"></button><button class="chess-square light" onclick="clickChessSquare('d5')" aria-label="d5"></button><button class="chess-square dark" onclick="clickChessSquare('e5')" aria-label="e5"></button><button class="chess-square light" onclick="clickChessSquare('f5')" aria-label="f5"></button><button class="chess-square dark" onclick="clickChessSquare('g5')" aria-label="g5"></button><button class="chess-square light" onclick="clickChessSquare('h5')" aria-label="h5"></button><button class="chess-square light" onclick="clickChessSquare('a4')" aria-label="a4"></button><button class="chess-square dark" onclick="clickChessSquare('b4')" aria-label="b4"></button><button class="chess-square light" onclick="clickChessSquare('c4')" aria-label="c4"></button><button class="chess-square dark" onclick="clickChessSquare('d4')" aria-label="d4"></button><button class="chess-square light" onclick="clickChessSquare('e4')" aria-label="e4"></button><button class="chess-square dark" onclick="clickChessSquare('f4')" aria-label="f4"></button><button class="chess-square light" onclick="clickChessSquare('g4')" aria-label="g4"></button><button class="chess-square dark" onclick="clickChessSquare('h4')" aria-label="h4"></button><button class="chess-square dark" onclick="clickChessSquare('a3')" aria-label="a3"></button><button class="chess-square light" onclick="clickChessSquare('b3')" aria-label="b3"></button><button class="chess-square dark" onclick="clickChessSquare('c3')" aria-label="c3"></button><button class="chess-square light" onclick="clickChessSquare('d3')" aria-label="d3"></button><button class="chess-square dark" onclick="clickChessSquare('e3')" aria-label="e3"></button><button class="chess-square light" onclick="clickChessSquare('f3')" aria-label="f3"></button><button class="chess-square dark" onclick="clickChessSquare('g3')" aria-label="g3"></button><button class="chess-square light" onclick="clickChessSquare('h3')" aria-label="h3"></button><button class="chess-square light" onclick="clickChessSquare('a2')" aria-label="a2"><span class="piece">♙</span></button><button class="chess-square dark" onclick="clickChessSquare('b2')" aria-label="b2"><span class="piece">♙</span></button><button class="chess-square light" onclick="clickChessSquare('c2')" aria-label="c2"><span class="piece">♙</span></button><button class="chess-square dark" onclick="clickChessSquare('d2')" aria-label="d2"><span class="piece">♙</span></button><button class="chess-square light" onclick="clickChessSquare('e2')" aria-label="e2"><span class="piece">♙</span></button><button class="chess-square dark" onclick="clickChessSquare('f2')" aria-label="f2"><span class="piece">♙</span></button><button class="chess-square light" onclick="clickChessSquare('g2')" aria-label="g2"><span class="piece">♙</span></button><button class="chess-square dark" onclick="clickChessSquare('h2')" aria-label="h2"><span class="piece">♙</span></button><button class="chess-square dark" onclick="clickChessSquare('a1')" aria-label="a1"><span class="piece">♖</span></button><button class="chess-square light" onclick="clickChessSquare('b1')" aria-label="b1"><span class="piece">♘</span></button><button class="chess-square dark" onclick="clickChessSquare('c1')" aria-label="c1"><span class="piece">♗</span></button><button class="chess-square light" onclick="clickChessSquare('d1')" aria-label="d1"><span class="piece">♕</span></button><button class="chess-square dark" onclick="clickChessSquare('e1')" aria-label="e1"><span class="piece">♔</span></button><button class="chess-square light" onclick="clickChessSquare('f1')" aria-label="f1"><span class="piece">♗</span></button><button class="chess-square dark" onclick="clickChessSquare('g1')" aria-label="g1"><span class="piece">♘</span></button><button class="chess-square light" onclick="clickChessSquare('h1')" aria-label="h1"><span class="piece">♖</span></button></div>
+  <aside class="chess-side">
+   <div class="chess-status" id="chessStatus">Starting chess…</div>
+   <div class="chess-team-key"><span class="white-key">WHITE TEAM</span><span class="black-key">BLACK TEAM</span></div>
+   <p id="chessHelp">Two-player mode: White and Black take turns on this device. Only legal moves are highlighted. Special moves: castling, en passant, and pawn promotion.</p>
+   <div class="chess-moves" id="chessMoves">Moves will appear here.</div>
+   <button class="secondary" onclick="undoChess()">UNDO MOVE</button>
+  </aside>
+ </div>
+</section>
+
+<section id="blast" class="screen">
+ <div class="section-head"><div><div class="eyebrow">PUZZLE GAME</div><h1>BLOCK BLAST</h1></div>
+  <div class="game-tools"><span class="blast-score">SCORE <b id="blastScore">0</b></span><button class="secondary" onclick="resetBlast()">NEW GAME</button></div>
+ </div>
+ <div class="blast-layout panel">
+  <div class="blast-board-wrap"><div class="blast-board" id="blastBoard"></div></div>
+  <aside class="blast-side">
+   <div class="question-card">
+    <div class="eyebrow">ANSWER TO UNLOCK A BLOCK</div>
+    <h2 id="blastQuestion">Ready? Answer a question to earn your first block.</h2>
+    <div class="blast-answers" id="blastAnswers"></div>
+    <div class="feedback" id="blastFeedback"></div>
+   </div>
+   <h3>YOUR BLOCKS</h3>
+   <div class="block-tray" id="blockTray"></div>
+   <p class="muted">Answer a question correctly to earn a block. Select a block, then tap a spot on the board to place it. Complete a full row or column to clear it.</p>
+  </aside>
+ </div>
+</section>
+
+<section id="shop" class="screen">
+ <div class="section-head"><div><div class="eyebrow">QUIZ RUSH</div><h1>THE HANGAR</h1></div><button class="secondary" onclick="startRace()">BACK TO RACE</button><div class="stats-top">⚡ <span id="shopXP">0</span> XP</div></div>
+ <div class="panel">
+  <div class="filter-row"><label>FILTER RARITY</label>
+   <select id="rarityFilter" onchange="renderShop()">
+    <option value="All">All Rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option>
+   </select>
+  </div>
+  <div class="plane-grid" id="shopGrid" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section id="garage" class="screen">
+ <div class="section-head"><div><div class="eyebrow">QUIZ RUSH</div><h1>HANGAR</h1></div><button class="secondary" onclick="startRace()">BACK TO RACE</button></div>
+ <div class="panel"><div class="plane-grid" id="garageGrid"></div></div>
+</section>
+
+<section id="race" class="screen">
+ <div class="section-head"><div><div class="eyebrow">QUIZ RUSH</div><h1>PLANE RACE</h1></div><div class="game-tools"><button class="secondary" onclick="showScreen('shop')">SHOP</button><button class="secondary" onclick="showScreen('garage')">GARAGE</button><div class="timer" id="raceNumber">QUESTION 1 / 10</div></div></div>
+ <div class="race-scroll">
+  <div class="race-layout">
+   <div class="race-track-column panel">
+    <div class="track-head"><span>FLIGHT POSITIONS</span><span>FINISH LINE →</span></div>
+    <div class="track" id="track">
+     <div class="finish"></div>
+     <div class="track-head"><span>YOUR PLANE</span><span>PLAYER</span></div>
+     <div id="lanes"></div>
+    </div>
+    <div class="progress-line"><div id="playerProgress"></div></div>
+    <p class="muted">Your aircraft keeps moving while you answer. Correct answers add a speed boost.</p>
+   </div>
+   <div class="question-box">
+    <div class="question-meta"><span id="questionCategory">MIXED</span><span id="questionCount">01 / 10</span></div>
+    <div class="question-text" id="questionText">Get ready to race!</div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="progress-line"><div id="questionProgress"></div></div>
+    <div class="muted" style="font-size:12px;margin-top:10px">Correct: + speed boost | Incorrect: backward penalty</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="panel result-hero">
+  <div class="eyebrow">FLIGHT COMPLETE</div>
+  <h1 id="resultTitle">RACE COMPLETE</h1>
+  <strong id="resultPlace">#1</strong>
+  <p id="resultMessage">Great flying!</p>
+  <div class="result-stats">
+   <div class="stat"><span>XP EARNED</span><strong id="earnedXP">0</strong></div>
+   <div class="stat"><span>CORRECT</span><strong id="correctCount">0/10</strong></div>
+   <div class="stat"><span>AVG TIME</span><strong id="resultTime">0s</strong></div>
+  </div>
+  <button class="primary" onclick="startRace()">RACE AGAIN →</button>
+  <button class="secondary" onclick="showScreen('home')">HOME</button>
+ </div>
+</section>
+
+<section id="stats" class="screen">
+ <div class="eyebrow">YOUR PERFORMANCE</div><h1>FLIGHT STATS</h1>
+ <div class="panel">
+  <div class="stat-grid">
+   <div class="stat"><span>TOTAL XP</span><strong id="statXP">0</strong></div>
+   <div class="stat"><span>WINS</span><strong id="statWins">0</strong></div>
+   <div class="stat"><span>RACES</span><strong id="statRaces">0</strong></div>
+   <div class="stat"><span>AVG ANSWER TIME</span><strong id="statAvg">--</strong></div>
+  </div>
+  <h2 style="margin-top:25px">RECENT FLIGHT TIMES</h2>
+  <table class="leaderboard"><thead><tr><th>#</th><th>ANSWER TIME</th></tr></thead><tbody id="timeHistory"></tbody></table>
+ </div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const aircraft=[
+ // Original aircraft kept in their original positions for existing saves
+ {name:"Sky Starter",price:0,color:"#53bfff",speed:1,rarity:"Common"},
+ {name:"Blue Comet",price:100,color:"#318bff",speed:1.08,rarity:"Uncommon"},
+ {name:"Red Falcon",price:250,color:"#ff536b",speed:1.14,rarity:"Rare"},
+ {name:"Night Phantom",price:550,color:"#a58aff",speed:1.23,rarity:"Epic"},
+ {name:"Golden Eagle",price:1400,color:"#ffc84a",speed:1.40,rarity:"Legendary"},
+ {name:"Arctic Arrow",price:350,color:"#a9f5ff",speed:1.18,rarity:"Rare"},
+ {name:"Neon Wave",price:700,color:"#42ffc7",speed:1.27,rarity:"Epic"},
+ {name:"Galaxy X",price:900,color:"#d28aff",speed:1.32,rarity:"Epic"},
+ {name:"White Paper",price:35,color:"#ffffff",speed:1.02,paper:true,rarity:"Uncommon"},
+ {name:"Golden Paper",price:300,color:"#ffd34d",speed:1.12,paper:true,rarity:"Rare"},
+ // New aircraft
+ {name:"Cloud Dart",price:50,color:"#dceeff",speed:1.02,rarity:"Common"},
+ {name:"Forest Hawk",price:160,color:"#45d68b",speed:1.10,rarity:"Uncommon"},
+ {name:"Storm Breaker",price:1100,color:"#5c8cff",speed:1.36,rarity:"Epic"},
+ {name:"PHOENIX",price:2500,color:"#ff4b13",speed:1.55,rarity:"Legendary",phoenix:true},
+ {name:"JADE IMPERIAL DRAGON",price:3200,color:"#21c98b",speed:1.62,rarity:"Legendary",dragon:true}
+];
+
+const questionBank={
+Mathematics:[
+["What is 12 × 8?",["86","96","108","88"],1],["What is 144 ÷ 12?",["10","11","12","14"],2],
+["What is 15% of 200?",["20","25","30","35"],2],["What is 9 squared?",["18","72","81","99"],2],
+["What is 7 × 13?",["81","91","97","87"],1],["What is 3/4 as a decimal?",["0.25","0.5","0.75","0.8"],2],
+["What is 25 × 4?",["80","90","100","110"],2],["What is 225 ÷ 15?",["12","13","15","18"],2],
+["What is the square root of 169?",["11","12","13","14"],2],["What is 2 to the power of 5?",["16","24","32","64"],2],
+["What is 48 + 37?",["75","85","95","86"],1],["What is 1000 - 475?",["525","535","625","515"],0],
+["What is 6 cubed?",["36","126","216","256"],2],["What is 5/8 as a percentage?",["52.5%","62.5%","65%","75%"],1],
+["What is 14 × 14?",["186","196","206","216"],1],["What is 360 ÷ 9?",["30","35","40","45"],2],
+["What is 2.5 + 3.75?",["5.25","6.25","6.5","7.25"],1],["What is 11 × 12?",["121","132","144","112"],1],
+["What is 81 ÷ 9?",["7","8","9","10"],2],["What is 20% of 350?",["50","60","70","80"],2]
+],
+Science:[
+["What planet is known as the Red Planet?",["Venus","Mars","Jupiter","Mercury"],1],["What gas do plants absorb?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2],
+["What is H2O?",["Salt","Water","Oxygen","Hydrogen"],1],["What force pulls objects toward Earth?",["Magnetism","Gravity","Friction","Electricity"],1],
+["What is the largest organ in the human body?",["Heart","Liver","Skin","Lungs"],2],["What star is closest to Earth?",["Sirius","The Sun","Polaris","Vega"],1],
+["What is the center of an atom called?",["Electron","Nucleus","Cell","Molecule"],1],["Which state of matter has a fixed volume but no fixed shape?",["Solid","Liquid","Gas","Plasma"],1],
+["What do bees collect from flowers?",["Nectar","Sand","Leaves","Water only"],0],["How many bones are in an adult human body?",["106","206","306","406"],1],
+["Which organ pumps blood?",["Brain","Liver","Heart","Kidney"],2],["What is the chemical symbol for gold?",["Ag","Au","Go","Gd"],1],
+["Which planet has the most prominent rings?",["Mars","Saturn","Earth","Venus"],1],["What do humans breathe in to survive?",["Carbon dioxide","Oxygen","Helium","Methane"],1],
+["What is the boiling point of water at sea level?",["50°C","75°C","100°C","150°C"],2],["What is the process of liquid becoming gas?",["Freezing","Condensation","Evaporation","Melting"],2],
+["What is the basic unit of life?",["Atom","Cell","Tissue","Organ"],1],["Which animal is a mammal?",["Shark","Frog","Dolphin","Lizard"],2],
+["What is Earth's natural satellite?",["The Moon","Mars","The Sun","Venus"],0],["Which part of a plant absorbs water?",["Flower","Root","Leaf","Stem"],1]
+],
+History:[
+["Who was the first president of the United States?",["Thomas Jefferson","George Washington","John Adams","Abraham Lincoln"],1],["The pyramids of Giza are in which country?",["Greece","Egypt","Italy","Mexico"],1],
+["Which ancient civilization used hieroglyphics?",["Romans","Egyptians","Vikings","Persians"],1],["In which year did World War II end?",["1942","1945","1948","1950"],1],
+["Who was known as the Maid of Orléans?",["Cleopatra","Joan of Arc","Queen Victoria","Boudica"],1],["The Renaissance began in which country?",["France","Italy","Germany","Spain"],1],
+["Who was the first person to walk on the Moon?",["Buzz Aldrin","Neil Armstrong","Yuri Gagarin","John Glenn"],1],["The Great Wall is in which country?",["India","Japan","China","Korea"],2],
+["Which ship carried the Pilgrims to America in 1620?",["Santa Maria","Mayflower","Endeavour","Beagle"],1],["Who was the first emperor of Rome?",["Julius Caesar","Augustus","Nero","Trajan"],1],
+["Which civilization built Machu Picchu?",["Aztec","Maya","Inca","Olmec"],2],["Who wrote the Declaration of Independence's first draft?",["Benjamin Franklin","Thomas Jefferson","John Adams","James Madison"],1],
+["What ancient city was buried by Mount Vesuvius?",["Athens","Pompeii","Carthage","Sparta"],1],["Which explorer reached the Americas in 1492?",["Magellan","Columbus","Cook","Drake"],1],
+["What was the name of the ancient Greek marketplace?",["Forum","Agora","Colosseum","Acropolis"],1],["Which empire built the Colosseum?",["Greek","Roman","Ottoman","Persian"],1],
+["Who was the first woman to fly solo across the Atlantic?",["Amelia Earhart","Bessie Coleman","Harriet Quimby","Valentina Tereshkova"],0],["What document limited the power of the English king in 1215?",["Bill of Rights","Magna Carta","Treaty of Paris","Petition of Right"],1],
+["Which city was divided by a wall during the Cold War?",["Paris","Berlin","London","Vienna"],1],["Who was the Egyptian queen associated with Julius Caesar?",["Nefertiti","Cleopatra","Hatshepsut","Artemisia"],1]
+],
+Literature:[
+["Who wrote Romeo and Juliet?",["Charles Dickens","William Shakespeare","Jane Austen","Mark Twain"],1],["Who created Sherlock Holmes?",["Arthur Conan Doyle","Agatha Christie","J.R.R. Tolkien","Edgar Allan Poe"],0],
+["What is the name of the hobbit in The Hobbit?",["Frodo","Bilbo","Sam","Pippin"],1],["Who wrote Charlotte's Web?",["E.B. White","Roald Dahl","Dr. Seuss","C.S. Lewis"],0],
+["Who wrote The Odyssey?",["Virgil","Homer","Plato","Sophocles"],1],["Which novel features Big Brother?",["Brave New World","1984","Fahrenheit 451","Animal Farm"],1],
+["Who wrote Pride and Prejudice?",["Emily Brontë","Jane Austen","Mary Shelley","Virginia Woolf"],1],["What is the name of Harry Potter's school?",["Beauxbatons","Hogwarts","Durmstrang","Ilvermorny"],1],
+["Who wrote The Cat in the Hat?",["Dr. Seuss","Eric Carle","Shel Silverstein","Maurice Sendak"],0],["What type of story teaches a moral using animals?",["Epic","Fable","Tragedy","Myth"],1],
+["Who wrote Frankenstein?",["Mary Shelley","Jane Austen","Louisa May Alcott","Bram Stoker"],0],["What is a comparison using 'like' or 'as' called?",["Metaphor","Simile","Hyperbole","Alliteration"],1],
+["Who wrote The Great Gatsby?",["Ernest Hemingway","F. Scott Fitzgerald","John Steinbeck","Mark Twain"],1],["Which character says 'Elementary, my dear Watson'?",["Poirot","Sherlock Holmes","Dracula","Hercule"],1],
+["What is the opposite of a protagonist?",["Narrator","Antagonist","Author","Editor"],1],["Who wrote The Jungle Book?",["Rudyard Kipling","Lewis Carroll","Oscar Wilde","Jules Verne"],0],
+["Which book features the character Atticus Finch?",["To Kill a Mockingbird","The Outsiders","Lord of the Flies","The Giver"],0],["What is a 14-line poem often called?",["Haiku","Sonnet","Limerick","Ode"],1],
+["Who wrote Alice's Adventures in Wonderland?",["Lewis Carroll","J.M. Barrie","Kenneth Grahame","A.A. Milne"],0],["What is the main character of a story called?",["Antagonist","Protagonist","Extra","Editor"],1]
+],
+Geography:[
+["What is the largest ocean?",["Atlantic","Indian","Pacific","Arctic"],2],["What is the capital of Japan?",["Seoul","Tokyo","Beijing","Bangkok"],1],
+["Which continent is the Sahara Desert in?",["Asia","Africa","Australia","Europe"],1],["What is the longest river in South America?",["Nile","Amazon","Yangtze","Mississippi"],1],
+["Mount Everest is in which mountain range?",["Andes","Alps","Himalayas","Rockies"],2],["What is the capital of Canada?",["Toronto","Ottawa","Vancouver","Montreal"],1],
+["Which country is shaped like a boot?",["Spain","Italy","Greece","Portugal"],1],["What is the smallest continent?",["Europe","Australia","Antarctica","South America"],1],
+["Which US state is known as the Aloha State?",["Florida","Hawaii","Alaska","California"],1],["What is the capital of France?",["Rome","Paris","Madrid","Lisbon"],1],
+["Which river flows through Egypt?",["Amazon","Nile","Danube","Thames"],1],["What is the largest country by area?",["Canada","China","Russia","United States"],2],
+["Which continent has the most countries?",["Asia","Africa","Europe","South America"],1],["What is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],2],
+["Which sea lies between Europe and Africa?",["Caribbean","Mediterranean","Baltic","Arabian"],1],["What is the capital of Brazil?",["Rio de Janeiro","São Paulo","Brasília","Salvador"],2],
+["Which country contains the city of Kyoto?",["China","Japan","Thailand","Vietnam"],1],["What is the world's largest hot desert?",["Gobi","Sahara","Kalahari","Mojave"],1],
+["Which US state is the largest by area?",["Texas","California","Alaska","Montana"],2],["What is the capital of New Zealand?",["Auckland","Wellington","Christchurch","Hamilton"],1]
+],
+"Fine Arts":[
+["Who painted the Mona Lisa?",["Vincent van Gogh","Leonardo da Vinci","Pablo Picasso","Claude Monet"],1],["Which instrument has 88 keys?",["Violin","Piano","Flute","Trumpet"],1],
+["What are the three primary colors in traditional painting?",["Red, yellow, blue","Red, green, blue","Orange, purple, green","Black, white, gray"],0],["Who painted Starry Night?",["Monet","Van Gogh","Rembrandt","Dali"],1],
+["What is a sculpture made by shaping clay called?",["Ceramic","Photograph","Etching","Fresco"],0],["Which family does the trumpet belong to?",["String","Woodwind","Brass","Percussion"],2],
+["What is the speed of music called?",["Pitch","Tempo","Timbre","Harmony"],1],["Who composed The Four Seasons?",["Mozart","Vivaldi","Beethoven","Bach"],1],
+["What is the art of folding paper called?",["Origami","Calligraphy","Mosaic","Collage"],0],["Which artist is famous for melting clocks?",["Salvador Dalí","Picasso","Matisse","Kandinsky"],0],
+["What is a painting on wet plaster called?",["Fresco","Oil painting","Watercolor","Pastel"],0],["Which instrument is played with a bow?",["Flute","Violin","Drum","Trumpet"],1],
+["What is the term for a group of singers?",["Orchestra","Choir","Quartet","Band"],1],["Who composed the Moonlight Sonata?",["Beethoven","Chopin","Bach","Haydn"],0],
+["Which art movement is associated with Monet?",["Cubism","Impressionism","Surrealism","Pop Art"],1],["What is the highest female singing voice?",["Alto","Soprano","Tenor","Bass"],1],
+["What is a repeated visual pattern called?",["Texture","Motif","Perspective","Contrast"],1],["Which instrument is part of the percussion family?",["Cello","Clarinet","Drum","Oboe"],2],
+["Who painted Guernica?",["Pablo Picasso","Van Gogh","Rembrandt","Michelangelo"],0],["What is the art of beautiful handwriting called?",["Calligraphy","Origami","Engraving","Sculpture"],0]
+]
+};
+
+let data;
+try{data=JSON.parse(window.localStorage.getItem("quizRushSave"))||{};}catch(e){data={};}
+data={xp:0,wins:0,races:0,owned:[0],equipped:0,times:[],...data};
+if(!Array.isArray(data.owned))data.owned=[0];
+if(!data.owned.includes(0))data.owned.unshift(0);
+data.owned=data.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<aircraft.length);
+if(!aircraft[data.equipped]||!data.owned.includes(data.equipped))data.equipped=0;
+if(!Array.isArray(data.times))data.times=[];
+function save(){
+ try{localStorage.setItem("quizRushSave",JSON.stringify(data));}
+ catch(e){console.warn("Progress could not be saved in this browser:",e);}
+}
+let race=null,raceInterval=null,playerSpeed=.2,lastTick=0,questionStart=0,questionTimer=null;
+function averageTime(){return data.times.length?data.times.reduce((a,b)=>a+b,0)/data.times.length:8;}
+function notify(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(notify.t);notify.t=setTimeout(()=>t.style.display="none",2200);}
+let currentGame="home";
+function showScreen(id){
+ if(raceInterval&&id!=="race"&&id!=="result"){clearInterval(raceInterval);raceInterval=null;}
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ refresh();
+ if(id==="shop")renderShop();
+ if(id==="garage")renderGarage();
+ if(id==="stats")renderStats();
+}
+function openGame(game){
+ currentGame=game;document.body.classList.add("in-game");
+ if(game==="quiz")startRace();
+ else if(game==="chess"){resetChess();showScreen("chess");renderChess();}
+ else if(game==="blast"){showScreen("blast");resetBlast();}
+ else if(["survival","truefalse","tower"].includes(game)){startMiniGame(game);}
+ else if(game==="fps"){showScreen("fps");startFPS();}
+}
+function exitGame(){
+ if(raceInterval){clearInterval(raceInterval);raceInterval=null;}
+ stopFPS();
+ if(questionTimer){clearTimeout(questionTimer);questionTimer=null;}
+ race=null;currentGame="home";document.body.classList.remove("in-game");showScreen("home");
+}
+function refresh(){
+ ["topXP","hubXP","shopXP","statXP"].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=data.xp;});
+}
+function planeSVG(index){
+ const p=aircraft[index];
+ if(p.dragon)return `<svg class="dragon-plane" viewBox="0 0 240 110" role="img" aria-label="Jade Chinese imperial dragon">
+ <defs>
+  <linearGradient id="jadeSkin${index}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d2ffe7"/><stop offset=".22" stop-color="#4be0a2"/><stop offset=".55" stop-color="#087c61"/><stop offset=".82" stop-color="#034d48"/><stop offset="1" stop-color="#022e37"/></linearGradient>
+  <linearGradient id="jadeLight${index}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c5ffdc"/><stop offset=".45" stop-color="#51c99b"/><stop offset="1" stop-color="#08715e"/></linearGradient>
+  <linearGradient id="jadeBelly${index}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0ad"/><stop offset=".45" stop-color="#d8b96b"/><stop offset="1" stop-color="#8c7545"/></linearGradient>
+  <linearGradient id="gold${index}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4b0"/><stop offset=".4" stop-color="#dca83d"/><stop offset="1" stop-color="#80501d"/></linearGradient>
+  <radialGradient id="dragonPearl${index}"><stop stop-color="#fffbd0"/><stop offset=".35" stop-color="#a8ffe1"/><stop offset="1" stop-color="#24b88c" stop-opacity="0"/></radialGradient>
+  <pattern id="dragonScale${index}" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M0 1 Q4 7 8 1" fill="none" stroke="#c3ffe2" stroke-width=".75" opacity=".75"/><path d="M-4 4 Q0 10 4 4" fill="none" stroke="#003e39" stroke-width=".65" opacity=".7"/></pattern>
+  <filter id="dragonGlow${index}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="dragon-aura" filter="url(#dragonGlow${index})">
+  <path d="M12 61 C40 25 66 95 101 58 S165 24 201 52" fill="none" stroke="#42e8b2" stroke-width="2" stroke-dasharray="3 6" opacity=".6"/>
+  <circle cx="119" cy="54" r="37" fill="url(#dragonPearl${index})" opacity=".35"/>
+ </g>
+ <!-- flowing tail and long serpentine body -->
+ <g class="dragon-body">
+  <path d="M24 67 C7 59 10 42 27 39 C35 36 42 43 38 49 C34 54 26 49 29 45 C17 49 23 59 37 58 C58 56 65 36 86 42 C104 47 105 72 126 70 C146 68 150 43 170 43 C183 43 190 50 194 56" fill="none" stroke="#023d3a" stroke-width="17" stroke-linecap="round"/>
+  <path d="M24 67 C7 59 10 42 27 39 C35 36 42 43 38 49 C34 54 26 49 29 45 C17 49 23 59 37 58 C58 56 65 36 86 42 C104 47 105 72 126 70 C146 68 150 43 170 43 C183 43 190 50 194 56" fill="none" stroke="url(#jadeSkin${index})" stroke-width="13" stroke-linecap="round"/>
+  <path d="M24 67 C7 59 10 42 27 39 C35 36 42 43 38 49 C34 54 26 49 29 45 C17 49 23 59 37 58 C58 56 65 36 86 42 C104 47 105 72 126 70 C146 68 150 43 170 43 C183 43 190 50 194 56" fill="none" stroke="url(#dragonScale${index})" stroke-width="12" stroke-linecap="round"/>
+  <path d="M48 57 Q57 65 66 58 M75 46 Q83 54 91 49 M103 59 Q112 67 121 64 M137 60 Q146 67 154 57 M162 47 Q171 54 179 48" fill="none" stroke="#d0ffe3" stroke-width="1.2" opacity=".7"/>
+  <!-- golden belly plates -->
+  <path d="M51 60 Q57 66 64 59 M78 51 Q84 58 91 51 M106 64 Q114 70 121 64 M139 64 Q147 69 154 58" fill="none" stroke="url(#jadeBelly${index})" stroke-width="4.3" stroke-linecap="round"/>
+  <!-- rear legs with curved claws -->
+  <path d="M74 49 Q69 57 65 65 L58 70 M64 63 L57 61 M64 64 L66 72 M139 58 Q133 66 130 74 L123 78 M130 72 L123 70 M130 72 L134 80" fill="none" stroke="url(#jadeSkin${index})" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 70 l-4 3 M66 72 l1 4 M123 78 l-4 2 M134 80 l2 3" fill="none" stroke="url(#gold${index})" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- dorsal jade spines -->
+  <path d="M48 49 l-4 -8 10 4 4 -10 5 11 8 -9 2 11 10 -7 1 10 10 -5 1 10 10 -5 3 10" fill="url(#gold${index})" stroke="#8d672d" stroke-width=".8"/>
+ </g>
+ <!-- neck, mane, and majestic dragon head -->
+ <g>
+  <path d="M174 52 Q185 35 199 40 Q210 42 214 52 L226 58 Q230 62 223 66 L208 68 Q197 77 183 68Z" fill="url(#jadeSkin${index})" stroke="#064c43" stroke-width="2"/>
+  <path d="M183 48 Q195 31 207 39 Q201 45 197 53 Q190 54 183 48Z" fill="#b5f4d0" opacity=".75"/>
+  <path d="M181 45 Q172 31 181 25 Q181 37 193 39 M192 40 Q191 25 204 22 Q199 34 202 42" fill="none" stroke="url(#gold${index})" stroke-width="4" stroke-linecap="round"/>
+  <path d="M182 47 Q171 41 168 31 Q180 35 188 42 M193 44 Q205 29 218 32 Q208 42 203 50" fill="none" stroke="#0a6b54" stroke-width="5" stroke-linecap="round"/>
+  <path d="M186 48 Q177 57 171 62 M194 48 Q203 56 208 61 M202 46 Q214 50 219 56" fill="none" stroke="#40d99b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M202 58 Q215 54 229 59 Q235 63 226 67 L209 70 Q201 67 202 58Z" fill="url(#jadeLight${index})" stroke="#064d43" stroke-width="1.5"/>
+  <path d="M211 65 Q220 69 229 65" fill="none" stroke="#f4d27a" stroke-width="1.4"/>
+  <path d="M219 59 l4 -1" stroke="#f5e7b0" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="207" cy="53" rx="2.5" ry="1.8" fill="#f5c94f"/><ellipse cx="207.5" cy="53" rx=".8" ry="1.5" fill="#132c27"/>
+  <path d="M225 68 Q232 73 237 69 M223 69 Q228 78 234 76" class="dragon-whisker"/>
+  <path d="M229 59 l4 -3 M228 63 l5 1" stroke="#f5d98b" stroke-width="1"/>
+  <!-- beard and flowing mane -->
+  <path class="dragon-mane" d="M197 67 Q191 78 179 80 Q186 72 181 69 Q172 82 161 83 Q174 72 168 67 Q158 76 151 75 Q166 64 169 55 Q176 66 187 65Z" fill="url(#gold${index})" stroke="#916b31" stroke-width=".8"/>
+  <path d="M206 68 Q202 78 197 82 M212 68 Q211 77 207 80" stroke="#f4d88d" stroke-width="1.3" fill="none"/>
+  <!-- forehead jewel -->
+  <path d="M196 44 l3 -4 4 4 -4 5Z" fill="#e9ffff" stroke="#c5a34e" stroke-width=".8"/>
+ </g>
+ <!-- floating jade pearl -->
+ <g filter="url(#dragonGlow${index})"><circle cx="151" cy="20" r="8" fill="url(#dragonPearl${index})"/><circle cx="151" cy="20" r="3" fill="#fff4b5" stroke="#d4b45c" stroke-width=".8"/></g>
+ </svg>`;
+ if(p.phoenix)return `<svg class="phoenix-plane" viewBox="0 0 180 75" role="img" aria-label="Phoenix aircraft">
+ <defs>
+  <linearGradient id="fire${index}" x1="0" x2="1"><stop stop-color="#ffed75"/><stop offset=".4" stop-color="#ff8b22"/><stop offset="1" stop-color="#ff3214"/></linearGradient>
+  <linearGradient id="wing${index}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1a1"/><stop offset=".4" stop-color="#ff7025"/><stop offset="1" stop-color="#8c160e"/></linearGradient>
+  <linearGradient id="body${index}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4b2"/><stop offset=".4" stop-color="#ff8b28"/><stop offset="1" stop-color="#a51c0e"/></linearGradient>
+  <filter id="glow${index}"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="phoenix-flame" filter="url(#glow${index})">
+  <path d="M12 37 C-1 17 17 12 7 1 C31 12 28 22 35 25 C31 10 45 6 43 0 C60 19 48 28 58 35 C43 43 27 44 12 37Z" fill="url(#fire${index})"/>
+  <path d="M18 39 C9 29 24 25 22 17 C35 26 31 32 41 35Z" fill="#fff3a0"/>
+  <path d="M28 48 C7 50 10 63 0 67 C26 67 34 57 48 45Z" fill="#ff4a17"/>
+  <path d="M45 31 C41 16 57 14 54 4 C70 21 66 30 78 34Z" fill="#ffb02c"/>
+ </g>
+ <g filter="url(#glow${index})">
+  <path d="M55 36 L103 8 L95 34 L147 31 L171 38 L147 45 L95 42 L103 68 L55 41 L24 47 L39 38 L24 28Z" fill="url(#wing${index})" stroke="#ffe9a0" stroke-width="1.5"/>
+  <path d="M40 37 L105 32 L164 37 L105 42Z" fill="url(#body${index})" stroke="#fff1a3" stroke-width="1.5"/>
+  <path d="M104 33 Q116 19 130 31 L126 36 L104 37Z" fill="#8eeaff" stroke="#fff"/>
+  <path d="M72 34 L87 13 L97 33Z" fill="#ffd45a" stroke="#fff1a3"/>
+  <path d="M72 41 L87 61 L97 43Z" fill="#bd2c16" stroke="#ffbc59"/>
+  <path d="M133 37 L151 37 L142 41Z" fill="#fff1a3"/>
+ </g></svg>`;
+ if(p.paper)return `<svg viewBox="0 0 160 70"><path d="M8 35 L150 5 L102 63 L78 42 L45 52 L61 37Z" fill="${p.color}" stroke="#718ba5" stroke-width="2"/><path d="M8 35 L78 42 L150 5 L61 37Z" fill="#ffffff" opacity=".45"/><path d="M78 42 L102 63 L95 40Z" fill="#9eb5c9"/></svg>`;
+ return `<svg viewBox="0 0 160 70" aria-label="${p.name}">
+ <g shape-rendering="crispEdges">
+  <path d="M9 33 H33 V27 H48 V22 H67 V13 H87 V20 H105 V25 H130 V31 H150 V37 H130 V43 H105 V48 H87 V55 H67 V48 H48 V43 H33 V37 H9Z" fill="${p.color}" stroke="#d8f3ff" stroke-width="1.5"/>
+  <path d="M49 22 H72 V8 H86 V22 H101 V48 H86 V61 H72 V48 H49Z" fill="${p.color}" stroke="#d8f3ff" stroke-width="1.5"/>
+  <path d="M100 27 H123 V34 H100Z" fill="#9deaff"/>
+  <path d="M10 32 H26 V38 H10Z" fill="#ffe38c"/>
+  <path d="M62 28 H92 V34 H62Z" fill="#ffffff" opacity=".3"/>
+ </g></svg>`;
+}
+function renderShop(){
+ let f=document.getElementById("rarityFilter").value;
+ document.getElementById("shopGrid").innerHTML=aircraft.map((p,i)=>{
+ if(f!=="All"&&p.rarity!==f)return "";
+ let owned=data.owned.includes(i);
+ return `<div class="plane-card ${p.phoenix?"phoenix-card":p.dragon?"dragon-card":""}">
+ <div class="plane-preview">${planeSVG(i)}</div>
+ <span class="tag">${p.paper?"PAPER AIRPLANE":p.phoenix?"SPECIAL AIRCRAFT":p.dragon?"MYTHICAL DRAGON":"JET AIRCRAFT"}</span>
+ <h3>${p.name}</h3><span class="rarity rarity-${p.rarity}">${p.rarity}</span>
+ <div class="muted">Speed rating: ${p.speed.toFixed(2)}×</div>
+ ${owned?`<button class="secondary" disabled>OWNED</button>`:`<div class="price">⚡ ${p.price} XP</div><button class="primary" onclick="buyPlane(${i})" ${data.xp<p.price?"disabled":""}>BUY AIRCRAFT</button>`}
+ </div>`;
+ }).join("");
+}
+function renderGarage(){
+ document.getElementById("garageGrid").innerHTML=data.owned.map(i=>{
+ let p=aircraft[i],equipped=data.equipped===i;
+ return `<div class="plane-card ${p.phoenix?"phoenix-card":p.dragon?"dragon-card":""}">
+ <div class="plane-preview">${planeSVG(i)}</div>
+ <span class="tag">${equipped?"CURRENTLY EQUIPPED":"YOUR AIRCRAFT"}</span><h3>${p.name}</h3>
+ <span class="rarity rarity-${p.rarity}">${p.rarity}</span>
+ <div class="muted">Speed rating: ${p.speed.toFixed(2)}×</div>
+ <button class="${equipped?"secondary":"primary"}" onclick="equipPlane(${i})" ${equipped?"disabled":""}>${equipped?"EQUIPPED":"EQUIP"}</button>
+ </div>`;
+ }).join("");
+}
+function buyPlane(i){
+ let p=aircraft[i];if(data.owned.includes(i))return;
+ if(data.xp<p.price){notify("Not enough XP!");return;}
+ data.xp-=p.price;data.owned.push(i);save();
+ refresh();renderShop();notify(p.name+" purchased!");
+}
+// CHESS — self-contained rules engine; no network or external libraries.
+const chessGlyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
+const CFILES="abcdefgh", CVAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+let chessState=null,chessSelected=null,chessHistory=[];
+const cOn=i=>i>=0&&i<128&&!(i&0x88);
+const cSq=i=>CFILES[i&7]+(8-(i>>4));
+const cIdx=s=>(8-Number(s[1]))*16+CFILES.indexOf(s[0]);
+const cSide=p=>!p?0:(p===p.toUpperCase()?1:-1);
+const cDirs={n:[-33,-31,-18,-14,14,18,31,33],b:[-17,-15,15,17],r:[-16,-1,1,16],q:[-17,-16,-15,-1,1,15,16,17],k:[-17,-16,-15,-1,1,15,16,17]};
+function cStart(){let b=Array(128).fill("");const rows=["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"];rows.forEach((row,r)=>[...row].forEach((p,c)=>{b[r*16+c]=p==="."?"":p;}));return {b,t:1,castle:15,ep:-1,half:0,full:1};}
+function cAttacked(s,target,by){
+ for(let f=0;f<128;f++){if(!cOn(f)||cSide(s.b[f])!==by)continue;let p=s.b[f].toLowerCase();
+  if(p==="p"){if(target===f-16*by-1||target===f-16*by+1)return true;continue;}
+  for(const d of(cDirs[p]||[])){for(let t=f+d;cOn(t);t+=d){if(t===target)return true;if(s.b[t]||p==="n"||p==="k")break;}}
+ }return false;
+}
+function cKing(s,color){return s.b.indexOf(color===1?"K":"k");}
+function cCheck(s,color=s.t){return cAttacked(s,cKing(s,color),-color);}
+function cApply(s,m){
+ const [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],capt=b[t];let castle=s.castle;
+ b[f]="";b[t]=promo?(s.t===1?promo.toUpperCase():promo):piece;
+ if(flag==="ep")b[t+16*s.t]="";
+ if(flag==="castle"){let rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;b[rt]=b[rf];b[rf]="";}
+ if(piece==="K")castle&=~3;if(piece==="k")castle&=~12;
+ const bits={119:1,112:2,7:4,0:8};
+ if(piece.toLowerCase()==="r")castle&=~(bits[f]||0);
+ if(capt.toLowerCase()==="r")castle&=~(bits[t]||0);
+ return {b,t:-s.t,castle,ep:piece.toLowerCase()==="p"&&Math.abs(t-f)===32?(t+f)/2:-1,half:piece.toLowerCase()==="p"||capt||flag==="ep"?0:s.half+1,full:s.full+(s.t===-1?1:0)};
+}
+function cPseudo(s){
+ let out=[];
+ for(let f=0;f<128;f++){if(!cOn(f)||cSide(s.b[f])!==s.t)continue;let p=s.b[f].toLowerCase();
+  const add=(t,flag="")=>{if(s.b[t]&&s.b[t].toLowerCase()==="k")return;if(p==="p"&&((t>>4)===0||(t>>4)===7))for(const q of["q","r","b","n"])out.push([f,t,q,flag]);else out.push([f,t,"",flag]);};
+  if(p==="p"){let t=f-16*s.t;if(cOn(t)&&!s.b[t]){add(t);let u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&!s.b[u])add(u);}
+   for(let d of[-1,1]){let u=t+d;if(!cOn(u))continue;if(cSide(s.b[u])===-s.t)add(u);else if(u===s.ep&&!s.b[u]&&s.b[u+16*s.t]=== (s.t===1?"p":"P"))add(u,"ep");}
+  }else{
+   for(let d of(cDirs[p]||[])){for(let t=f+d;cOn(t);t+=d){if(cSide(s.b[t])===s.t)break;add(t);if(s.b[t]||p==="n"||p==="k")break;}}
+   const home=s.t===1?116:4,rook=s.t===1?"R":"r",bits=s.t===1?[1,2]:[4,8];
+   if(p==="k"&&f===home&&!cCheck(s)){
+    if((s.castle&bits[0])&&s.b[f+3]===rook&&!s.b[f+1]&&!s.b[f+2]&&!cAttacked(s,f+1,-s.t)&&!cAttacked(s,f+2,-s.t))add(f+2,"castle");
+    if((s.castle&bits[1])&&s.b[f-4]===rook&&!s.b[f-1]&&!s.b[f-2]&&!s.b[f-3]&&!cAttacked(s,f-1,-s.t)&&!cAttacked(s,f-2,-s.t))add(f-2,"castle");
+   }
+  }
+ }return out;
+}
+function cLegal(s){return cPseudo(s).filter(m=>!cCheck(cApply(s,m),s.t));}
+function cPositionKey(s){
+ // Repetition key includes side, castling rights, and only a genuinely capturable en-passant square.
+ let ep=s.ep;
+ if(ep!==-1&&![-1,1].some(side=>cOn(ep-16*side-1)&&s.b[ep-16*side-1]===(side===1?"P":"p") || cOn(ep-16*side+1)&&s.b[ep-16*side+1]===(side===1?"P":"p")))ep=-1;
+ return s.b.map((p,i)=>cOn(i)?(p||"-"):"").join("")+"|"+s.t+"|"+s.castle+"|"+ep;
+}
+function cInsufficient(s){
+ let minors=[];
+ for(let i=0;i<128;i++)if(cOn(i)&&s.b[i]&&s.b[i].toLowerCase()!=="k")minors.push(s.b[i].toLowerCase());
+ if(minors.length===0)return true;
+ if(minors.some(p=>p==="p"||p==="r"||p==="q"))return false;
+ if(minors.length===1)return true; // king + one bishop/knight
+ if(minors.every(p=>p==="b")){
+  let colors=[];for(let i=0;i<128;i++)if(cOn(i)&&s.b[i].toLowerCase()==="b")colors.push(((i>>4)+(i&7))&1);
+  return colors.every(c=>c===colors[0]);
+ }
+ return false;
+}
+function cRepetitionCount(s){
+ const key=cPositionKey(s);let count=1;
+ for(const h of chessHistory)if(cPositionKey(h.state)===key)count++;
+ return count;
+}
+function cStatus(s){
+ let ms=cLegal(s),check=cCheck(s);
+ if(!ms.length)return check?{done:true,text:"CHECKMATE — "+(s.t===1?"BLACK":"WHITE")+" WINS"}:{done:true,text:"DRAW — STALEMATE"};
+ if(s.half>=100)return {done:true,text:"DRAW — 50-MOVE RULE"};
+ if(cRepetitionCount(s)>=3)return {done:true,text:"DRAW — THREEFOLD REPETITION"};
+ if(cInsufficient(s))return {done:true,text:"DRAW — INSUFFICIENT MATERIAL"};
+ return {done:false,text:(s.t===1?"WHITE":"BLACK")+" TO MOVE"+(check?" · CHECK":"")};
+}
+function cNotation(s,m){
+ let [f,t,promo,flag]=m,p=s.b[f].toUpperCase(),capture=!!s.b[t]||flag==="ep",txt="";
+ if(flag==="castle")txt=t>f?"O-O":"O-O-O";
+ else {if(p!=="P"){txt=p;let others=cLegal(s).filter(x=>x[0]!==f&&x[1]===t&&s.b[x[0]]===s.b[f]);if(others.length)txt+=!others.some(x=>(x[0]&7)===(f&7))?CFILES[f&7]:!others.some(x=>(x[0]>>4)===(f>>4))?String(8-(f>>4)):cSq(f);}
+  else if(capture)txt=CFILES[f&7];txt+=(capture?"x":"")+cSq(t)+(promo?"="+promo.toUpperCase():"");}
+ let n=cApply(s,m),st=cStatus(n);return txt+(cCheck(n)?(cLegal(n).length?"+":"#"):"");
+}
+function cMove(m){if(!cLegal(chessState).some(x=>x[0]===m[0]&&x[1]===m[1]&&x[2]===m[2]&&x[3]===m[3]))return;let before=chessState,notation=cNotation(before,m);chessHistory.push({state:before,notation,turn:before.t});chessState=cApply(before,m);chessSelected=null;renderChess();}
+function resetChess(){
+ chessState=cStart();chessSelected=null;chessHistory=[];
+ document.getElementById("chessHelp").textContent="Two-player mode: White and Black take turns on this device. Only legal moves are highlighted. Special moves: castling, en passant, and pawn promotion.";
+ renderChess();
+}
+function renderChess(){
+ if(!chessState)chessState=cStart();
+ const board=document.getElementById("chessBoard");
+ if(!board)return;
+ const moves=cLegal(chessState);
+ const fromMoves=chessSelected!==null?moves.filter(m=>m[0]===chessSelected):[];
+ board.innerHTML=Array.from({length:64},(_,j)=>{let i=(j>>3)*16+(j&7),piece=chessState.b[i],to=fromMoves.find(m=>m[1]===i),sel=i===chessSelected;
+  return `<button type="button" class="chess-square ${((j>>3)+(j&7))%2===0?"light":"dark"} ${sel?"selected":""} ${to?(piece?"capture":"legal"):""}" onclick="clickChessSquare('${cSq(i)}')" aria-label="${cSq(i)}${to?", legal destination":""}" title="${cSq(i)}">${piece?`<span class="piece ${cSide(piece)===1?"white-piece":"black-piece"}">${chessGlyph[cSide(piece)===1?"w":"b"][piece.toLowerCase()]}</span>`:""}</button>`;
+ }).join("");
+ let st=cStatus(chessState);document.getElementById("chessStatus").textContent=st.text;
+ document.getElementById("chessMoves").textContent=chessHistory.length?chessHistory.map((m,i)=>(m.turn===1?`${Math.floor(i/2)+1}. `:"")+m.notation).join("  "):"Make the first move.";
+}
+function clickChessSquare(square){
+ if(!chessState||cStatus(chessState).done)return;
+
+ let i=cIdx(square),piece=chessState.b[i],moves=cLegal(chessState);
+ if(chessSelected!==null){let opts=moves.filter(m=>m[0]===chessSelected&&m[1]===i);
+  if(opts.length){let chosen=opts.find(m=>m[2]==="q")||opts[0];if(opts.length>1){let choice=prompt("Promote to: Q (queen), R (rook), B (bishop), or N (knight)","q");let q=(choice||"q").trim().toLowerCase();if(!["q","r","b","n"].includes(q))q="q";chosen=opts.find(m=>m[2]===q)||opts[0];}cMove(chosen);return;}
+ }
+ if(piece&&cSide(piece)===chessState.t){chessSelected=i;renderChess();}else{chessSelected=null;renderChess();}
+}
+function undoChess(){
+ if(!chessHistory.length)return;
+ let last=chessHistory.pop();chessState=last.state;
+ chessSelected=null;renderChess();
+}
+resetChess();
+
+// BLOCK BLAST — a correct answer earns the next shape.
+const blastShapes=[
+ [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],
+ [[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],
+ [[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1],[1,2]],
+ [[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],
+ [[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]]
+];
+let blastState={grid:[],pieces:[],selected:-1,score:0,question:null,locked:false};
+function randomBlastQuestion(){
+ const cats=Object.keys(questionBank).filter(cat=>Array.isArray(questionBank[cat])&&questionBank[cat].length);
+ if(!cats.length)return null;
+ const cat=cats[Math.floor(Math.random()*cats.length)];
+ const q=questionBank[cat][Math.floor(Math.random()*questionBank[cat].length)];
+ if(!q||!Array.isArray(q[1])||!q[1].length||!Number.isInteger(q[2]))return null;
+ return {text:q[0],answers:q[1],correct:q[2]};
+}
+function resetBlast(){
+ blastState={grid:Array.from({length:8},()=>Array(8).fill(0)),pieces:[],selected:-1,score:0,question:null,locked:false};
+ document.getElementById("blastScore").textContent="0";
+ renderBlastBoard();renderBlockTray();askForBlock();
+}
+function askForBlock(){
+ blastState.question=randomBlastQuestion();blastState.locked=false;
+ const q=blastState.question;
+ if(!q){
+  document.getElementById("blastQuestion").textContent="Questions are temporarily unavailable.";
+  document.getElementById("blastAnswers").innerHTML="";
+  document.getElementById("blastFeedback").textContent="Please refresh the game to try again.";
+  return;
+ }
+ document.getElementById("blastQuestion").textContent=q.text;
+ document.getElementById("blastFeedback").textContent="Answer correctly to earn a block!";
+ document.getElementById("blastFeedback").style.color="";
+ document.getElementById("blastAnswers").innerHTML=q.answers.map((a,i)=>`<button class="blast-answer" onclick="answerBlast(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join("");
+}
+function answerBlast(i){
+ if(blastState.locked||!blastState.question)return;
+ blastState.locked=true;
+ const q=blastState.question,buttons=[...document.querySelectorAll(".blast-answer")];
+ buttons.forEach((b,n)=>{b.disabled=true;if(n===q.correct)b.style.borderColor="#55e68b";});
+ if(i===q.correct){
+  const shape=blastShapes[Math.floor(Math.random()*blastShapes.length)];
+  const maxR=Math.max(...shape.map(p=>p[0]))+1,maxC=Math.max(...shape.map(p=>p[1]))+1;
+  blastState.pieces.push({shape,maxR,maxC,id:Math.random()});
+  blastState.score+=10;document.getElementById("blastScore").textContent=blastState.score;
+  document.getElementById("blastFeedback").textContent="✓ Correct! You earned a new block.";
+  document.getElementById("blastFeedback").style.color="#55e68b";
+  data.xp+=5;save();refresh();renderBlockTray();
+  setTimeout(()=>{if(currentGame==="blast")askForBlock();},1000);
+ }else{
+  document.getElementById("blastFeedback").textContent="Not quite — try another question for a block.";
+  document.getElementById("blastFeedback").style.color="#ff8292";
+  setTimeout(()=>{if(currentGame==="blast")askForBlock();},1000);
+ }
+}
+function renderBlockTray(){
+ document.getElementById("blockTray").innerHTML=blastState.pieces.map((p,i)=>{
+  const dots=Array.from({length:p.maxR},(_,r)=>Array.from({length:p.maxC},(_,c)=>`<span class="mini-dot" style="visibility:${p.shape.some(x=>x[0]===r&&x[1]===c)?"visible":"hidden"}"></span>`).join("")).join("");
+  return `<button class="block-piece ${blastState.selected===i?"selected":""}" onclick="selectBlastPiece(${i})"><span class="mini-shape" style="grid-template-columns:repeat(${p.maxC},15px)">${dots}</span></button>`;
+ }).join("")||'<span class="muted">Earn a block by answering the question.</span>';
+}
+function selectBlastPiece(i){blastState.selected=blastState.selected===i?-1:i;renderBlockTray();renderBlastBoard();}
+function blastCanPlace(shape,row,col){
+ return shape.every(([r,c])=>row+r>=0&&col+c>=0&&row+r<8&&col+c<8&&blastState.grid[row+r][col+c]===0);
+}
+function blastHasAnyMove(){
+ return blastState.pieces.some(piece=>{
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(blastCanPlace(piece.shape,r,c))return true;
+  return false;
+ });
+}
+function placeBlast(row,col){
+ const i=blastState.selected;if(i<0||!blastState.pieces[i])return;
+ const shape=blastState.pieces[i].shape;
+ if(!blastCanPlace(shape,row,col)){notify("That block does not fit there.");return;}
+ shape.forEach(([r,c])=>blastState.grid[row+r][col+c]=1);
+ blastState.pieces.splice(i,1);blastState.selected=-1;blastState.score+=shape.length;
+ let rows=[],cols=[];
+ for(let r=0;r<8;r++)if(blastState.grid[r].every(Boolean))rows.push(r);
+ for(let c=0;c<8;c++)if(blastState.grid.every(row=>row[c]))cols.push(c);
+ rows.forEach(r=>blastState.grid[r].fill(0));
+ cols.forEach(c=>blastState.grid.forEach(row=>row[c]=0));
+ blastState.score+=(rows.length+cols.length)*20;
+ document.getElementById("blastScore").textContent=blastState.score;
+ renderBlastBoard();renderBlockTray();
+ if(blastState.pieces.length===0)notify("Nice! Answer the next question for another block.");
+ else if(!blastHasAnyMove()){
+  blastState.selected=-1;
+  document.getElementById("blastFeedback").textContent="No current block fits. Answer the next question to earn another shape!";
+  document.getElementById("blastFeedback").style.color="#f9d879";
+ }
+}
+function renderBlastBoard(){
+ const cells=[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  cells.push(`<button class="blast-cell ${blastState.grid[r][c]?"filled":""}" onclick="placeBlast(${r},${c})" aria-label="Row ${r+1}, column ${c+1}"></button>`);
+ }
+ document.getElementById("blastBoard").innerHTML=cells.join("");
+}
+
+function equipPlane(i){if(!data.owned.includes(i))return;data.equipped=i;save();renderGarage();notify("Aircraft equipped!");}
+function renderStats(){
+ refresh();
+ document.getElementById("timeHistory").innerHTML=data.times.slice(-15).reverse().map((t,i)=>`<tr><td>${i+1}</td><td>${t.toFixed(2)} seconds</td></tr>`).join("")||'<tr><td colspan="2">No answers recorded yet.</td></tr>';
+}
+function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeQuestions(){
+ let cat=document.getElementById("category").value;
+ let selected=[];
+ if(cat==="Mixed"){
+  let cats=Object.keys(questionBank);
+  cats.forEach(c=>selected.push(...shuffle(questionBank[c]).slice(0,3).map(q=>({...q,category:c}))));
+ }else selected=shuffle(questionBank[cat]).slice(0,10).map(q=>({...q,category:cat}));
+ return shuffle(selected).slice(0,10).map(q=>{
+  let correct=q[2],opts=q[1].map((v,i)=>({v,correct:i===correct}));
+  opts=shuffle(opts);
+  return {text:q[0],options:opts,category:q.category};
+ });
+}
+function racePlaneMarkup(planeIndex,racerIndex){
+ const p=aircraft[planeIndex]||aircraft[0];
+ const color=p.dragon?"#48f0b0":p.phoenix?"#ff6a22":(p.color||"#53bfff");
+ const special=p.dragon?"dragon-racer":p.phoenix?"phoenix-racer":"";
+ return `<div class="racer ${racerIndex===0?"player-racer":""} ${special}" id="racer${racerIndex}" style="--trail-color:${color}">
+   <div class="racer-streaks"></div><div class="racer-trail"></div>${planeSVG(planeIndex)}
+ </div>`;
+}
+function startRace(){
+ if(raceInterval)clearInterval(raceInterval);
+ if(questionTimer)clearTimeout(questionTimer);
+ let avg=averageTime();
+ let skill=Math.max(.45,Math.min(1.8,8/avg));
+ let aiRates=[0];
+ for(let i=1;i<4;i++)aiRates.push(.12+skill*(.025+i*.018)+Math.random()*.035);
+ aiRates.push(.13+Math.random()*.12);
+ race={questions:makeQuestions(),index:0,correct:0,progress:[0,0,0,0,0],times:[],answered:false,aiRates,started:performance.now()};
+ playerSpeed=.20*aircraft[data.equipped].speed;
+ lastTick=performance.now();
+ showScreen("race");
+ document.getElementById("lanes").innerHTML=["YOU","BOT 1","BOT 2","BOT 3","RANDOM BOT"].map((n,i)=>`<div class="lane"><span class="lane-name">${n}</span><div class="lane-track"></div>${racePlaneMarkup(i===0?data.equipped:[1,2,5,6][i-1],i)}</div>`).join("");
+ renderQuestion();
+ raceInterval=setInterval(()=>{
+  if(!race)return;
+  let now=performance.now(),dt=Math.min((now-lastTick)/1000,.25);lastTick=now;
+  race.progress[0]+=playerSpeed*dt;
+  for(let i=1;i<5;i++)race.progress[i]+=race.aiRates[i]*dt;
+  race.progress=race.progress.map(v=>Math.min(100,Math.max(0,v)));
+  updateRaceTrack();
+  if(race.progress.some(v=>v>=100))endRace();
+ },50);
+}
+function updateRaceTrack(){
+ race.progress.forEach((v,i)=>{
+ let el=document.getElementById("racer"+i);
+ if(el)el.style.left=`calc(${Math.min(91,v*.91)}% )`;
+ });
+ document.getElementById("playerProgress").style.width=race.progress[0]+"%";
+}
+function renderQuestion(){
+ if(!race||race.index>=10)return;
+ race.answered=false;
+ let q=race.questions[race.index];
+ document.getElementById("raceNumber").textContent=`QUESTION ${race.index+1} / 10`;
+ document.getElementById("questionCount").textContent=String(race.index+1).padStart(2,"0")+" / 10";
+ document.getElementById("questionCategory").textContent=q.category.toUpperCase();
+ document.getElementById("questionText").textContent=q.text;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("questionProgress").style.width=(race.index/10*100)+"%";
+ document.getElementById("answers").innerHTML=q.options.map((o,i)=>`<button class="answer" onclick="answerQuestion(${i})">${String.fromCharCode(65+i)}. ${o.v}</button>`).join("");
+ questionStart=performance.now();
+}
+function answerQuestion(i){
+ if(!race||race.answered)return;
+ race.answered=true;
+ let elapsed=(performance.now()-questionStart)/1000;
+ let q=race.questions[race.index],correct=q.options[i].correct;
+ data.times.push(elapsed);if(data.times.length>100)data.times.shift();
+ let buttons=[...document.querySelectorAll(".answer")];
+ buttons.forEach((b,n)=>{b.disabled=true;if(q.options[n].correct)b.classList.add("correct");});
+ if(correct){
+  race.correct++;playerSpeed=Math.min(1.35,playerSpeed+.11);
+  document.getElementById("feedback").textContent="✓ CORRECT! SPEED BOOST!";
+  document.getElementById("feedback").style.color="#55e68b";
+ }else{
+  buttons[i].classList.add("wrong");
+  race.progress[0]=Math.max(0,race.progress[0]-7);
+  playerSpeed=Math.max(.08,playerSpeed-.06);
+  document.getElementById("feedback").textContent="✕ INCORRECT! YOUR PLANE DROPPED BACK!";
+  document.getElementById("feedback").style.color="#ff7185";
+ }
+ save();
+ setTimeout(()=>{
+  if(!race)return;
+  race.index++;
+  if(race.index>=10){endRace();return;}
+  renderQuestion();
+ },850);
+}
+function endRace(){
+ if(!race)return;
+ clearInterval(raceInterval);raceInterval=null;
+ if(questionTimer)clearTimeout(questionTimer);
+ let sorted=race.progress.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v);
+ let place=sorted.findIndex(x=>x.i===0)+1;
+ let reward=[0,100,65,40,25,15][place]||10;
+ data.xp+=reward;data.races++;if(place===1)data.wins++;
+ let correct=race.correct,avg=race.times.length?race.times.reduce((a,b)=>a+b,0)/race.times.length:averageTime();
+ document.getElementById("resultTitle").textContent=place===1?"VICTORY!":place<=3?"NICE FLIGHT!":"RACE COMPLETE";
+ document.getElementById("resultPlace").textContent="#"+place;
+ document.getElementById("resultMessage").textContent=place===1?"You won the race! Outstanding flying.":"Keep practicing and improve your answer speed.";
+ document.getElementById("earnedXP").textContent="+"+reward;
+ document.getElementById("correctCount").textContent=correct+"/10";
+ document.getElementById("resultTime").textContent=avg.toFixed(1)+"s";
+ race=null;save();showScreen("result");
+}
+
+// QUIZ MINI-GAMES: all question sets are drawn locally from the built-in question bank.
+let miniState={mode:"survival",score:0,lives:3,round:1,question:null,locked:false,finished:false,floor:1};
+function getRandomQuizQuestion(){
+ const cats=Object.keys(questionBank).filter(c=>Array.isArray(questionBank[c])&&questionBank[c].length);
+ const cat=cats[Math.floor(Math.random()*cats.length)];
+ const raw=questionBank[cat][Math.floor(Math.random()*questionBank[cat].length)];
+ return {category:cat,text:raw[0],answers:raw[1].slice(),correct:raw[2]};
+}
+function startMiniGame(mode){
+ currentGame=mode;
+ miniState={mode,score:0,lives:3,round:1,question:null,locked:false,finished:false,floor:1};
+ const titles={survival:"QUIZ SURVIVAL",truefalse:"TRUE OR FALSE",tower:"QUIZ TOWER"};
+ document.getElementById("miniTitle").textContent=titles[mode]||"QUIZ GAME";
+ document.getElementById("miniResult").style.display="none";
+ document.querySelector("#minigame .question-card").style.display="block";
+ document.getElementById("miniStatLabel").textContent=mode==="survival"?"LIVES":mode==="tower"?"TOWER FLOOR":"QUESTIONS LEFT";
+ showScreen("minigame");
+ renderMiniGame();
+}
+function renderMiniGame(){
+ if(miniState.finished)return;
+ const q=getRandomQuizQuestion();miniState.question=q;miniState.locked=false;
+ let prompt=q.text,answers=q.answers.map((a,i)=>({text:a,correct:i===q.correct}));
+ if(miniState.mode==="truefalse"){
+  const makeTrue=Math.random()<.5;
+  let claim=makeTrue?q.answers[q.correct]:q.answers.find((a,i)=>i!==q.correct);
+  prompt=q.text+" — "+claim;
+  answers=[{text:"TRUE",correct:makeTrue},{text:"FALSE",correct:!makeTrue}];
+ }
+ miniState.question={...q,answers};
+ document.getElementById("miniQuestion").textContent=prompt;
+ document.getElementById("miniCategory").textContent=q.category.toUpperCase();
+ document.getElementById("miniAnswers").innerHTML=answers.map((a,i)=>`<button class="blast-answer" onclick="answerMiniGame(${i})">${String.fromCharCode(65+i)}. ${a.text}</button>`).join("");
+ document.getElementById("miniScore").textContent=miniState.score;
+ document.getElementById("miniStat").textContent=miniState.mode==="survival"?"♥ ".repeat(miniState.lives).trim():miniState.mode==="tower"?"FLOOR "+miniState.floor:""+(11-miniState.round);
+ document.getElementById("miniProgress").textContent=miniState.mode==="survival"?"ROUND "+miniState.round:miniState.mode==="tower"?"FLOOR "+miniState.floor+" / 10":"QUESTION "+miniState.round+" / 10";
+ document.getElementById("miniFeedback").textContent=miniState.mode==="survival"?"You have 3 lives. Keep your streak alive!":miniState.mode==="tower"?"Answer correctly to climb the tower. A wrong answer drops you one floor.":"10 questions. Decide whether each statement is true or false.";
+}
+function answerMiniGame(i){
+ if(miniState.locked||miniState.finished)return;
+ miniState.locked=true;
+ const q=miniState.question,a=q.answers[i],buttons=[...document.querySelectorAll("#miniAnswers button")];
+ buttons.forEach((b,n)=>{b.disabled=true;if(q.answers[n].correct)b.style.borderColor="#55e68b";});
+ const correct=!!a.correct;
+ if(correct){miniState.score+=10;data.xp+=3;save();refresh();document.getElementById("miniFeedback").textContent="✓ CORRECT! +10 POINTS";document.getElementById("miniFeedback").style.color="#55e68b";}
+ else {document.getElementById("miniFeedback").textContent="✕ NOT QUITE!";document.getElementById("miniFeedback").style.color="#ff8292";}
+ if(miniState.mode==="survival"){
+  if(!correct)miniState.lives--;
+  miniState.round++;
+  if(miniState.lives<=0){setTimeout(()=>finishMiniGame("OUT OF LIVES!","You scored "+miniState.score+" points across "+(miniState.round-1)+" rounds."),750);return;}
+ }else if(miniState.mode==="truefalse"){
+  miniState.round++;
+  if(miniState.round>10){setTimeout(()=>finishMiniGame("QUIZ COMPLETE!","You scored "+miniState.score+" / 100 points."),750);return;}
+ }else{
+  if(correct)miniState.floor++;
+  else miniState.floor=Math.max(1,miniState.floor-1);
+  if(miniState.floor>10){setTimeout(()=>finishMiniGame("TOWER CLEARED!","You reached the top with "+miniState.score+" points."),750);return;}
+ }
+ setTimeout(()=>{if(currentGame===miniState.mode&&!miniState.finished)renderMiniGame();},700);
+}
+function finishMiniGame(title,message){
+ miniState.finished=true;
+ document.querySelector("#minigame .question-card").style.display="none";
+ document.getElementById("miniResult").style.display="block";
+ document.getElementById("miniResultTitle").textContent=title;
+ document.getElementById("miniResultText").textContent=message;
+ document.getElementById("miniProgress").textContent="FINISHED";
+}
+
+
+// --- 3D QUIZ FPS: lightweight canvas 3D arena, no external libraries ---
+const fpsQuestions=[
+ {q:"What is 9 × 7?",a:["56","63","72","69"],c:1},
+ {q:"Which planet is known as the Red Planet?",a:["Venus","Jupiter","Mars","Mercury"],c:2},
+ {q:"What is the largest ocean on Earth?",a:["Atlantic","Indian","Arctic","Pacific"],c:3},
+ {q:"How many sides does a hexagon have?",a:["5","6","7","8"],c:1},
+ {q:"Which gas do plants absorb?",a:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],c:1},
+ {q:"What is 144 ÷ 12?",a:["10","11","12","14"],c:2},
+ {q:"What is the closest star to Earth?",a:["Sirius","The Sun","Polaris","Vega"],c:1},
+ {q:"Which shape has three sides?",a:["Square","Pentagon","Triangle","Trapezoid"],c:2},
+ {q:"What is the chemical symbol for water?",a:["CO₂","O₂","H₂O","NaCl"],c:2},
+ {q:"How many minutes are in 2 hours?",a:["100","110","120","140"],c:2}
+];
+let fps={active:false,round:0,score:0,streak:0,earned:0,x:0,z:0,yaw:0,pitch:0,answers:[],question:null,keys:{},last:0,raf:0,hit:0,locked:false};
+const fpsCanvas=()=>document.getElementById('fpsCanvas');
+function fpsQuestion(){
+ fps.question=fpsQuestions[fps.round];
+ const offsets=[[-3.6,8],[-1.2,8],[1.2,8],[3.6,8]];
+ fps.answers=fps.question.a.map((label,i)=>({label,index:i,x:offsets[i][0],z:offsets[i][1],pulse:Math.random()*6}));
+ document.getElementById('fpsQuestion').textContent=fps.question.q;
+ document.getElementById('fpsRound').textContent=fps.round+1;
+ document.getElementById('fpsMessage').textContent='Find the correct answer panel. Click it to tag!';
+}
+function startFPS(){
+ stopFPS();fps.active=true;fps.round=0;fps.score=0;fps.streak=0;fps.earned=0;fps.x=0;fps.z=0;fps.yaw=0;fps.pitch=0;fps.keys={};fps.hit=0;
+ document.getElementById('fpsResult').style.display='none';fpsCanvas().style.display='block';
+ document.querySelector('#fps .fps-question').style.display='block';
+ document.getElementById('fpsMessage').style.display='block';
+ fpsQuestion();fpsHud();fps.last=performance.now();fpsLoop();
+}
+function stopFPS(){fps.active=false;if(fps.raf)cancelAnimationFrame(fps.raf);fps.raf=0;}
+function fpsHud(){
+ ['fpsScore','fpsStreak','fpsEarned'].forEach((id,i)=>document.getElementById(id).textContent=[fps.score,fps.streak,fps.earned][i]);
+}
+function fpsTouchMove(dir,on){fps.keys[dir]=on;}
+function fpsLoop(now=performance.now()){
+ if(!fps.active)return;
+ const dt=Math.min(.04,(now-fps.last)/1000||0);fps.last=now;
+ const forward=(fps.keys.KeyW||fps.keys.ArrowUp||fps.keys.forward?1:0)-(fps.keys.KeyS||fps.keys.ArrowDown||fps.keys.back?1:0);
+ const side=(fps.keys.KeyD||fps.keys.ArrowRight||fps.keys.right?1:0)-(fps.keys.KeyA||fps.keys.ArrowLeft||fps.keys.left?1:0);
+ fps.x+=((side*Math.cos(fps.yaw)-forward*Math.sin(fps.yaw))*4.0*dt);
+ fps.z+=((side*Math.sin(fps.yaw)+forward*Math.cos(fps.yaw))*4.0*dt);
+ fps.x=Math.max(-6,Math.min(6,fps.x));fps.z=Math.max(-2,Math.min(6.5,fps.z));
+ fps.hit=Math.max(0,fps.hit-dt);
+ fpsDraw();fps.raf=requestAnimationFrame(fpsLoop);
+}
+function fpsProject(x,y,z){
+ const c=fpsCanvas(),w=c.width,h=c.height;
+ let dx=x-fps.x,dz=z-fps.z;
+ const cs=Math.cos(fps.yaw),sn=Math.sin(fps.yaw);
+ const rx=dx*cs-dz*sn,rz=dx*sn+dz*cs;
+ if(rz<.25)return null;
+ const focal=520,scale=focal/rz;
+ return {x:w/2+rx*scale,y:h*.5+(fps.pitch+1.25-y)*scale,scale,z:rz};
+}
+function fpsPoly(ctx,pts,fill,stroke){
+ if(pts.some(p=>!p))return;
+ ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();
+ ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+}
+function fpsDraw(){
+ const c=fpsCanvas(),ctx=c.getContext('2d'),w=c.width,h=c.height;
+ const sky=ctx.createLinearGradient(0,0,0,h*.55);sky.addColorStop(0,'#101b3b');sky.addColorStop(1,'#4a3673');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const floor=ctx.createLinearGradient(0,h*.455,0,h);floor.addColorStop(0,'#302c59');floor.addColorStop(.45,'#171c3b');floor.addColorStop(1,'#070d1c');ctx.fillStyle=floor;ctx.fillRect(0,h*.455,w,h*.545);
+ // glowing horizon strip and arena side walls
+ const horizon=ctx.createLinearGradient(0,0,w,0);horizon.addColorStop(0,'#4b65ff00');horizon.addColorStop(.5,'#8b7cffaa');horizon.addColorStop(1,'#4b65ff00');
+ ctx.fillStyle=horizon;ctx.fillRect(0,h*.447,w,4);
+ for(const side of [-1,1]){const a=fpsProject(side*8,0,3),b=fpsProject(side*8,4,18),d=fpsProject(side*8,0,18);
+  if(a&&b&&d){fpsPoly(ctx,[a,b,d],side<0?'#27305b55':'#1a3b5b55','#6d79d855');}}
+
+ // distant arena wall and neon architectural ribs
+ for(let i=-8;i<=8;i++){
+  const a=fpsProject(i*1.5,0,18),b=fpsProject(i*1.5,4.5,18);
+  if(a&&b){ctx.strokeStyle=i%2?'#624d9b':'#37d9ff';ctx.globalAlpha=.35;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1;}
+ }
+ // floor perspective grid
+ ctx.strokeStyle='#53bfff';ctx.globalAlpha=.18;ctx.lineWidth=1;
+ for(let z=2;z<=24;z+=2){let l=fpsProject(-10,0,z),r=fpsProject(10,0,z);if(l&&r){ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke();}}
+ for(let x=-10;x<=10;x+=2){let a=fpsProject(x,0,2),b=fpsProject(x,0,24);if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+ ctx.globalAlpha=1;
+ // decorative glowing pillars
+ for(let z=5;z<22;z+=4){for(let x of [-7,7]){
+  let p=fpsProject(x,1.7,z);if(p){ctx.fillStyle='#1c9fc0';ctx.globalAlpha=.22;ctx.fillRect(p.x-8*p.scale/2,p.y-3.4*p.scale,8*p.scale,3.4*p.scale);ctx.globalAlpha=1;}
+ }}
+ // answer panels in 3D
+ fps.answers.forEach((a)=>{
+  const p=fpsProject(a.x,1.25,a.z);if(!p)return;
+  const ww=1.32*p.scale,hh=.92*p.scale;
+  if(ww<2)return;
+  const x=p.x-ww/2,y=p.y-hh/2;
+  ctx.save();ctx.shadowBlur=22;ctx.shadowColor=['#ff668b','#53d7ff','#ffd166','#8cffc1'][a.index];
+  const grad=ctx.createLinearGradient(x,y,x+ww,y+hh);grad.addColorStop(0,'#243a65');grad.addColorStop(1,'#111b36');
+  ctx.fillStyle=grad;ctx.strokeStyle=['#ff668b','#53d7ff','#ffd166','#8cffc1'][a.index];ctx.lineWidth=Math.max(2.5,p.scale*.032);
+  ctx.beginPath();ctx.roundRect(x,y,ww,hh,Math.max(4,p.scale*.06));ctx.fill();ctx.stroke();ctx.restore();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${Math.max(12,Math.min(34,p.scale*.15))}px system-ui`;
+  ctx.fillText(String.fromCharCode(65+a.index),p.x,y+hh*.27);
+  ctx.font=`800 ${Math.max(11,Math.min(28,p.scale*.105))}px system-ui`;
+  ctx.fillText(a.label.length>20?a.label.slice(0,19)+'…':a.label,p.x,y+hh*.70);
+ });
+ // crosshair
+ ctx.strokeStyle=fps.hit?'#75ffba':'#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w/2-15,h/2);ctx.lineTo(w/2-5,h/2);ctx.moveTo(w/2+5,h/2);ctx.lineTo(w/2+15,h/2);ctx.moveTo(w/2,h/2-15);ctx.lineTo(w/2,h/2-5);ctx.moveTo(w/2,h/2+5);ctx.lineTo(w/2,h/2+15);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.globalAlpha=.75;ctx.font='12px system-ui';ctx.fillText('ARENA ZONE 01',18,25);ctx.globalAlpha=1;
+ if(fps.hit){ctx.fillStyle='#9affcf';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText('✦',w/2,h/2-28);}
+}
+function fpsShoot(){
+ if(!fps.active)return;
+ const c=fpsCanvas(),cx=c.width/2,cy=c.height/2;
+ let best=null,bestDist=Infinity;
+ fps.answers.forEach(a=>{
+  const p=fpsProject(a.x,1.25,a.z);
+  if(!p)return;
+  const ww=1.32*p.scale,hh=.92*p.scale;
+  const inside=Math.abs(cx-p.x)<=ww*.62 && Math.abs(cy-p.y)<=hh*.72;
+  const d=Math.hypot((p.x-cx)/Math.max(1,ww*.62),(p.y-cy)/Math.max(1,hh*.72));
+  // A small forgiving aim window makes tagging reliable without requiring pixel-perfect aim.
+  if((inside || d<1.25) && d<bestDist){bestDist=d;best=a;}
+ });
+ if(best){
+  const correct=best.index===fps.question.c;
+  if(correct){fps.score+=100+fps.streak*10;fps.streak++;fps.earned+=10;data.xp+=10;fps.hit=.2;document.getElementById('fpsMessage').textContent='NICE TAG! +'+(100+(fps.streak-1)*10)+' points · +10 XP';}
+  else{fps.score=Math.max(0,fps.score-35);fps.streak=0;document.getElementById('fpsMessage').textContent='Not that one! -35 points. Try the next question.';}
+  fpsHud();fps.round++;
+  if(fps.round>=10){finishFPS();return;}
+  setTimeout(()=>{if(fps.active)fpsQuestion();},650);
+ }else{document.getElementById('fpsMessage').textContent='Aim at a glowing panel and click TAG — move closer or turn to line it up.';}
+}
+function finishFPS(){
+ stopFPS();document.querySelector('#fps .fps-question').style.display='none';fpsCanvas().style.display='none';document.getElementById('fpsMessage').style.display='none';
+ document.getElementById('fpsResult').style.display='block';document.getElementById('fpsResultTitle').textContent='ARENA CLEARED!';
+ document.getElementById('fpsResultText').textContent='You scored '+fps.score+' points and earned '+fps.earned+' XP.';
+ refresh();
+}
+const fpsC=fpsCanvas();
+fpsC.addEventListener('click',fpsShoot);
+
+function fpsLockMouse(){if(fpsC.requestPointerLock)fpsC.requestPointerLock();}
+fpsC.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){fps.keys[e.code]=true;if(currentGame==='fps')e.preventDefault();}if(e.code==='Space'&&currentGame==='fps'){e.preventDefault();fpsShoot();}});
+document.addEventListener('keyup',e=>{fps.keys[e.code]=false;});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===fpsC&&fps.active){fps.yaw+=e.movementX*.0025;fps.pitch=Math.max(-1,Math.min(1,fps.pitch+e.movementY*.002));}});
+
+refresh();renderShop();
+</script>
+</body>
+</html>

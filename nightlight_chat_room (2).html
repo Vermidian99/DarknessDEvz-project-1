@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NightLight — Live PeerJS + Ably Backup Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS Client SDK (Primary P2P Engine) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Ably Pub/Sub v3 SDK (Automatic HTTPS/XHR Fallback & Backup) -->
+  <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.6);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.8);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col md:flex-row bg-slate-950 text-slate-100 select-none md:select-auto">
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md z-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-white">NightLight</h1>
+        <p id="mobileRoomLabel" class="text-[11px] text-slate-400">#nightlight-lobby</p>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Sidebar (Room Controls, PeerJS Status, Bots, Online Users) -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-80 max-w-[85vw] bg-slate-900/95 border-r border-slate-800/80 backdrop-blur-xl flex flex-col transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white">NightLight</h1>
+          <span class="text-xs text-indigo-400 font-medium">PeerJS + Ably Backup</span>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="md:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Sidebar Content -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+      <!-- PeerJS / Ably Connection Status Card -->
+      <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/90 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Multiplayer Link</span>
+          <span id="hostBadge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Room Host
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="statusText" class="text-sm font-medium text-slate-200">Connecting...</span>
+        </div>
+        <p id="statusDetailText" class="text-[11px] text-slate-400 leading-relaxed">
+          Initializing PeerJS P2P with Ably HTTPS backup...
+        </p>
+        <div class="pt-1 flex gap-1.5">
+          <button id="forceAblyBtn" class="flex-1 py-1 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-indigo-300 transition">
+            Switch to Ably Backup
+          </button>
+          <button id="retryPeerBtn" class="flex-1 py-1 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-300 transition">
+            Retry PeerJS
+          </button>
+        </div>
+        <div id="diagLogBox" class="mt-2 p-2 rounded-xl bg-slate-950/90 border border-slate-800 text-[10px] font-mono text-slate-400 max-h-24 overflow-y-auto space-y-1">
+          <div class="text-slate-500">Diagnostics ready...</div>
+        </div>
+      </div>
+
+      <!-- Room Selector -->
+      <div class="space-y-2">
+        <label for="roomInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Room Code</label>
+        <div class="flex gap-2">
+          <input id="roomInput" type="text" value="nightlight-lobby" placeholder="room-name"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+          <button id="joinRoomBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-semibold text-white transition shadow-md shadow-indigo-600/20">
+            Join
+          </button>
+        </div>
+        <button id="copyInviteBtn" class="w-full py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 flex items-center justify-center gap-2 transition">
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copyInviteLabel">Copy Room Invite Link</span>
+        </button>
+      </div>
+
+      <!-- User Profile -->
+      <div class="space-y-2">
+        <label for="usernameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Your Nickname</label>
+        <div class="flex gap-2">
+          <input id="usernameInput" type="text" maxlength="20" placeholder="Enter nickname..."
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+          <button id="saveNameBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            Set
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Bots Panel -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Room Bots</span>
+          <span class="text-[11px] text-slate-500">Auto + Instant</span>
+        </div>
+
+        <!-- Vortex -->
+        <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span class="text-xs font-bold text-cyan-300">Vortex</span>
+            </div>
+            <span class="text-[10px] text-slate-400">Fact every 6.5m</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Drops verified science, space & history trivia.</p>
+          <button data-bot-trigger="vortex" class="w-full py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-semibold text-cyan-300 transition">
+            Fact Now
+          </button>
+        </div>
+
+        <!-- GoofBall6758 -->
+        <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-xs font-bold text-amber-300">GoofBall6758</span>
+            </div>
+            <span class="text-[10px] text-slate-400">10m Idle Check</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Roasts specific words & revives quiet chats.</p>
+          <button data-bot-trigger="goofball" class="w-full py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-semibold text-amber-300 transition">
+            Roast Now
+          </button>
+        </div>
+
+        <!-- Sussybaka12 -->
+        <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+              <span class="text-xs font-bold text-fuchsia-300">Sussybaka12</span>
+            </div>
+            <span class="text-[10px] text-slate-400">Periodic Chaos</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Drops random plot twists & sus accusations.</p>
+          <button data-bot-trigger="sussybaka" class="w-full py-1.5 px-2.5 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/30 text-[11px] font-semibold text-fuchsia-300 transition">
+            Chaos Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Online Peers List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Online in Room</span>
+          <span id="onlineCountBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/20 text-indigo-300">1</span>
+        </div>
+        <ul id="onlineUsersList" class="space-y-1.5 text-xs text-slate-300"></ul>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-20 hidden md:hidden"></div>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col h-full min-w-0 bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900/90">
+
+    <!-- Desktop Room Header -->
+    <div class="hidden md:flex items-center justify-between px-6 py-3.5 border-b border-slate-800/80 bg-slate-900/40 backdrop-blur-md">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-bold text-white" id="desktopRoomTitle">#nightlight-lobby</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700/70">
+          PeerJS + Ably Room
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="clearChatBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-xs font-medium text-slate-300 transition">
+          Clear Screen
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Feed -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 md:px-6 py-4 space-y-3"></div>
+
+    <!-- Message Input Form -->
+    <form id="chatForm" class="p-3 md:p-4 border-t border-slate-800/80 bg-slate-900/70 backdrop-blur-md">
+      <div class="max-w-4xl mx-auto flex items-center gap-2.5">
+        <input id="messageInput" type="text" autocomplete="off" maxlength="500"
+          placeholder="Message #nightlight-lobby... (try words like 'bruh', 'sus', 'lag', 'homework', 'wifi')"
+          class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+        <button type="submit"
+          class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition flex items-center gap-2 shrink-0">
+          <span>Send</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+  </main>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-20 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <script>
+    /**
+     * NightLight Multiplayer Chat & Bots (PeerJS Primary + Ably XHR/HTTPS Backup)
+     * 1. On normal hosted pages (like ship.page), connects via PeerJS WebRTC (`nl-host-<room>`).
+     * 2. If WebSockets are blocked by an iframe sandbox ("is not allowed in Canvas") or firewall,
+     *    it automatically fails over to your Ably key over standard HTTPS (`xhr_polling`),
+     *    which works inside sandboxed previews and restricted networks.
+     */
+
+    // --- State & Configuration ---
+    const ABLY_BACKUP_KEY = "GoAhbg.Gy7Z9w:AnkWTXCfm7a_WKEcKPuCkauQEAx9MR2MgkkWfggvVKE";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoom = (urlParams.get("room") || "nightlight-lobby")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "") || "nightlight-lobby";
+
+    const savedUsername = localStorage.getItem("nl_username") ||
+      ("Guest_" + Math.floor(1000 + Math.random() * 9000));
+
+    const state = {
+      room: initialRoom,
+      username: savedUsername,
+      clientId: "u-" + Math.random().toString(36).substring(2, 10),
+      transportMode: "peerjs",     // "peerjs" | "ably"
+      peer: null,
+      isRoomHost: false,
+      hostConnection: null,        // PeerJS Guest -> Host connection
+      guestConnections: new Map(), // PeerJS Host -> Guests
+      ablyClient: null,            // Ably Backup Client
+      ablyChannel: null,           // Ably Backup Channel
+      ablyHeartbeatTimer: null,
+      onlineMembers: new Map(),    // clientId -> { clientId, name, isHost, lastSeen }
+      seenMessageIds: new Set(),
+      lastActivityTime: Date.now(),
+      vortexTimer: null,
+      idleCheckTimer: null,
+      sussyTimer: null,
+      reconnectTimer: null
+    };
+
+    // --- Bot Content Banks ---
+    const VORTEX_FACTS = [
+      "Honey never spoils—archaeologists have found 3,000-year-old pots of honey in Egyptian tombs that are still completely edible.",
+      "A day on Venus is longer than a year on Venus: it takes 243 Earth days to rotate once, but only 225 Earth days to orbit the Sun.",
+      "Octopuses have three hearts, nine brains (a central brain plus one mini-brain in each arm), and blue copper-based blood.",
+      "Bananas are botanically classified as berries, while strawberries are technically aggregate accessory fruits.",
+      "Neutron stars are so dense that a single teaspoon of neutron-star material would weigh around 6 billion tons on Earth.",
+      "Sharks existed on Earth before trees—sharks appeared roughly 400 million years ago, while the earliest tree-like plants evolved around 350 million years ago.",
+      "Wombats are the only known animals that produce cube-shaped poop, which prevents it from rolling away when marking territory.",
+      "There are more possible iterations of a game of chess than there are atoms in the observable universe (the Shannon number is ~10^120).",
+      "Oxford University is older than the Aztec Empire—teaching began at Oxford around 1096, while the Aztec Empire formed in the 14th century.",
+      "The Eiffel Tower can grow up to 6 inches taller during hot summer days due to thermal expansion of the iron."
+    ];
+
+    const GOOFBALL_LEXICON = [
+      {
+        keywords: ["bruh", "bro", "broski"],
+        replies: [
+          "Saying 'bruh' in big 2026? Your vocabulary DLC hasn't downloaded since 2019.",
+          "Calling everyone 'bro' won't save that tragic typing speed."
+        ]
+      },
+      {
+        keywords: ["lag", "ping", "wifi", "internet", "glitch"],
+        replies: [
+          "Blaming the Wi-Fi again? Admit it, your router is powered by two potatoes and a rubber band.",
+          "999ms ping energy detected. Your packets are arriving by carrier pigeon."
+        ]
+      },
+      {
+        keywords: ["homework", "school", "test", "quiz", "math", "class", "teacher"],
+        replies: [
+          "Talking about school in the chat? Go study before your GPA drops lower than your battery percentage.",
+          "Bro is procrastinating on homework by chatting with three bots. Elite time management."
+        ]
+      },
+      {
+        keywords: ["sus", "impostor", "vent", "among"],
+        replies: [
+          "Calling things 'sus' while Sussybaka12 is literally watching you is bold.",
+          "You're acting mighty defensive for someone who hasn't done a single task."
+        ]
+      },
+      {
+        keywords: ["sleep", "tired", "sleepy", "bed", "awake", "night"],
+        replies: [
+          "Go to sleep already, your eyebags have eyebags.",
+          "Saying 'I'm tired' and still staying online for two more hours—classic."
+        ]
+      },
+      {
+        keywords: ["win", "won", "goat", "pro", "easy", "ez"],
+        replies: [
+          "Calling yourself a pro in a browser chat room is wild behavior.",
+          "'EZ'—said right before getting roasted by an automated script."
+        ]
+      }
+    ];
+
+    const GOOFBALL_FALLBACK_ROASTS = [
+      "I read that message twice and still couldn't find the point.",
+      "Your keyboard deserves an apology for having to type that.",
+      "Bold of you to type that with full confidence.",
+      "Even Vortex's random trivia has more plot than whatever you just said."
+    ];
+
+    const GOOFBALL_IDLE_MESSAGES = [
+      "Hello?? Did everyone fall asleep on their keyboards or did the chat just flatline?",
+      "10 minutes of pure silence... y'all really got nothing to say?",
+      "Wake up! This chat room is quieter than a library during finals week."
+    ];
+
+    const SUSSYBAKA_CHAOS = [
+      "🚨 EMERGENCY MEETING: Someone in this room just vented in Electrical and it wasn't me.",
+      "👀 I saw {target} standing near the wires for 45 seconds without the task bar moving...",
+      "Plot twist: None of you are real, you're all NPCs in my browser tab.",
+      "Vote {target} out right now, trust me bro I have medbay scan.",
+      "Why is {target} typing so quietly? Extremely suspicious behavior.",
+      "Sussybaka12 has entered stealth mode... watching everyone's last braincell."
+    ];
+
+    // --- DOM References ---
+    const messagesContainer = document.getElementById("messagesContainer");
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const roomInput = document.getElementById("roomInput");
+    const joinRoomBtn = document.getElementById("joinRoomBtn");
+    const usernameInput = document.getElementById("usernameInput");
+    const saveNameBtn = document.getElementById("saveNameBtn");
+    const copyInviteBtn = document.getElementById("copyInviteBtn");
+    const copyInviteLabel = document.getElementById("copyInviteLabel");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const onlineUsersList = document.getElementById("onlineUsersList");
+    const onlineCountBadge = document.getElementById("onlineCountBadge");
+    const statusDotEl = document.getElementById("statusDot");
+    const statusTextEl = document.getElementById("statusText");
+    const statusDetailTextEl = document.getElementById("statusDetailText");
+    const diagLogBoxEl = document.getElementById("diagLogBox");
+    const hostBadgeEl = document.getElementById("hostBadge");
+    const forceAblyBtn = document.getElementById("forceAblyBtn");
+    const retryPeerBtn = document.getElementById("retryPeerBtn");
+    const desktopRoomTitle = document.getElementById("desktopRoomTitle");
+    const mobileRoomLabel = document.getElementById("mobileRoomLabel");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    const toastBanner = document.getElementById("toastBanner");
+
+    // --- Helper Functions ---
+    function getHostPeerId(roomName) {
+      return `nl-host-${roomName}`;
+    }
+
+    function updateRoomLabels() {
+      const tag = `#${state.room}`;
+      if (desktopRoomTitle) desktopRoomTitle.textContent = tag;
+      if (mobileRoomLabel) mobileRoomLabel.textContent = tag;
+      if (roomInput) roomInput.value = state.room;
+      if (messageInput) {
+        messageInput.placeholder = `Message ${tag}... (try words like 'bruh', 'sus', 'lag', 'homework', 'wifi')`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderOnlineUsers() {
+      if (!state.onlineMembers.has(state.clientId)) {
+        state.onlineMembers.set(state.clientId, {
+          clientId: state.clientId,
+          name: state.username,
+          isHost: state.isRoomHost,
+          lastSeen: Date.now()
+        });
+      }
+      const members = Array.from(state.onlineMembers.values());
+      if (onlineCountBadge) {
+        onlineCountBadge.textContent = String(members.length);
+      }
+      if (!onlineUsersList) return;
+
+      onlineUsersList.innerHTML = "";
+      members.forEach((m) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/70";
+        const isSelf = m.clientId === state.clientId;
+        li.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="truncate font-medium ${isSelf ? "text-indigo-300" : "text-slate-200"}">${escapeHtml(m.name)}${isSelf ? " (you)" : ""}</span>
+          </div>
+          ${m.isHost ? '<span class="text-[10px] font-semibold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded">Host</span>' : ""}
+        `;
+        onlineUsersList.appendChild(li);
+      });
+    }
+
+    function appendMessageToUI(msg) {
+      if (!msg || !messagesContainer) return;
+      if (msg.id) {
+        if (state.seenMessageIds.has(msg.id)) return;
+        state.seenMessageIds.add(msg.id);
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg-enter";
+
+      if (msg.type === "system") {
+        wrapper.innerHTML = `
+          <div class="flex justify-center my-1">
+            <span class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400">
+              ${escapeHtml(msg.text)}
+            </span>
+          </div>
+        `;
+        messagesContainer.appendChild(wrapper);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        return;
+      }
+
+      const isSelf = !msg.isBot && msg.senderId === state.clientId;
+      const timeLabel = new Date(msg.timestamp || Date.now()).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      let badgeHtml = "";
+      let nameColor = isSelf ? "text-indigo-300" : "text-slate-200";
+      let bubbleStyle = isSelf
+        ? "bg-indigo-600/20 border-indigo-500/35 text-slate-100"
+        : "bg-slate-900/90 border-slate-800/90 text-slate-200";
+
+      if (msg.isBot) {
+        if (msg.sender === "Vortex") {
+          nameColor = "text-cyan-300";
+          bubbleStyle = "bg-cyan-950/35 border-cyan-500/30 text-cyan-50";
+          badgeHtml = '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-cyan-500/20 text-cyan-300">Bot</span>';
+        } else if (msg.sender === "GoofBall6758") {
+          nameColor = "text-amber-300";
+          bubbleStyle = "bg-amber-950/35 border-amber-500/30 text-amber-50";
+          badgeHtml = '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-500/20 text-amber-300">Bot</span>';
+        } else {
+          nameColor = "text-fuchsia-300";
+          bubbleStyle = "bg-fuchsia-950/35 border-fuchsia-500/30 text-fuchsia-50";
+          badgeHtml = '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-fuchsia-500/20 text-fuchsia-300">Bot</span>';
+        }
+      }
+
+      wrapper.innerHTML = `
+        <div class="flex flex-col ${isSelf ? "items-end" : "items-start"}">
+          <div class="flex items-center gap-2 mb-1 px-1">
+            <span class="text-xs font-semibold ${nameColor}">${escapeHtml(msg.sender || "Anon")}</span>
+            ${badgeHtml}
+            <span class="text-[10px] text-slate-500">${timeLabel}</span>
+          </div>
+          <div class="max-w-[85%] md:max-w-[72%] px-3.5 py-2.5 rounded-2xl border text-sm leading-relaxed break-words ${bubbleStyle}">
+            ${escapeHtml(msg.text)}
+          </div>
+        </div>
+      `;
+
+      messagesContainer.appendChild(wrapper);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove("opacity-0");
+      setTimeout(() => toastBanner.classList.add("opacity-0"), 2400);
+    }
+
+    function logDiagnostic(msg, isError = false) {
+      if (!diagLogBoxEl) return;
+      const line = document.createElement("div");
+      line.className = isError ? "text-rose-400 break-words" : "text-slate-400 break-words";
+      const time = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      line.textContent = `${time} ${msg}`;
+      diagLogBoxEl.appendChild(line);
+      diagLogBoxEl.scrollTop = diagLogBoxEl.scrollHeight;
+    }
+
+    function updateStatusUI(stateType, title, detail) {
+      statusTextEl.textContent = title;
+      statusDetailTextEl.textContent = detail;
+      logDiagnostic(`[${stateType.toUpperCase()}] ${title}: ${detail}`, stateType === "failed");
+      statusDotEl.className = "w-2.5 h-2.5 rounded-full ";
+      if (stateType === "connected") {
+        statusDotEl.className += "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]";
+      } else if (stateType === "connecting") {
+        statusDotEl.className += "bg-amber-400 animate-pulse";
+      } else {
+        statusDotEl.className += "bg-rose-500";
+      }
+      hostBadgeEl.classList.toggle("hidden", !state.isRoomHost);
+    }
+
+    // --- PeerJS + Ably Backup Networking Layer ---
+    function cleanupConnections() {
+      clearTimers();
+      if (state.reconnectTimer) {
+        clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = null;
+      }
+      if (state.ablyHeartbeatTimer) {
+        clearInterval(state.ablyHeartbeatTimer);
+        state.ablyHeartbeatTimer = null;
+      }
+      if (state.hostConnection) {
+        try { state.hostConnection.close(); } catch (_) {}
+        state.hostConnection = null;
+      }
+      state.guestConnections.forEach((conn) => {
+        try { conn.close(); } catch (_) {}
+      });
+      state.guestConnections.clear();
+      if (state.peer) {
+        try { state.peer.destroy(); } catch (_) {}
+        state.peer = null;
+      }
+      if (state.ablyClient) {
+        try { state.ablyClient.close(); } catch (_) {}
+        state.ablyClient = null;
+        state.ablyChannel = null;
+      }
+      state.isRoomHost = false;
+      state.onlineMembers.clear();
+    }
+
+    function broadcastRosterFromHost() {
+      if (!state.isRoomHost) return;
+      state.onlineMembers.set(state.clientId, {
+        clientId: state.clientId,
+        name: state.username,
+        isHost: true
+      });
+      renderOnlineUsers();
+      const rosterPayload = {
+        kind: "roster",
+        members: Array.from(state.onlineMembers.values())
+      };
+      state.guestConnections.forEach((conn) => {
+        if (conn.open) conn.send(rosterPayload);
+      });
+    }
+
+    function handleIncomingPacket(packet, sourceConn = null) {
+      if (!packet || typeof packet !== "object") return;
+
+      if (packet.kind === "chat") {
+        const msg = packet.message;
+        appendMessageToUI(msg);
+
+        // If acting as PeerJS Room Host, relay to all other guests and check bot triggers
+        if (state.transportMode === "peerjs" && state.isRoomHost) {
+          state.guestConnections.forEach((conn) => {
+            if (conn !== sourceConn && conn.open) {
+              conn.send(packet);
+            }
+          });
+          if (!msg.isBot && msg.type !== "system") {
+            state.lastActivityTime = Date.now();
+            evaluateGoofballReply(msg.text, msg.sender);
+          }
+        }
+      } else if (packet.kind === "hello" && state.isRoomHost && sourceConn) {
+        sourceConn._clientId = packet.clientId;
+        state.onlineMembers.set(packet.clientId, {
+          clientId: packet.clientId,
+          name: packet.name,
+          isHost: false
+        });
+        broadcastRosterFromHost();
+        publishChatMessage({
+          type: "system",
+          text: `${packet.name} joined #${state.room}`
+        });
+      } else if (packet.kind === "rename" && state.isRoomHost) {
+        if (state.onlineMembers.has(packet.clientId)) {
+          const entry = state.onlineMembers.get(packet.clientId);
+          entry.name = packet.name;
+          state.onlineMembers.set(packet.clientId, entry);
+          broadcastRosterFromHost();
+        }
+      } else if (packet.kind === "roster" && !state.isRoomHost) {
+        state.onlineMembers.clear();
+        (packet.members || []).forEach((m) => {
+          state.onlineMembers.set(m.clientId, m);
+        });
+        renderOnlineUsers();
+      }
+    }
+
+    function publishChatMessage({ sender, senderId, text, isBot = false, type = "chat" }) {
+      const msg = {
+        id: "m-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7),
+        sender: sender || state.username,
+        senderId: senderId || state.clientId,
+        text,
+        isBot,
+        type,
+        timestamp: Date.now()
+      };
+
+      appendMessageToUI(msg);
+
+      if (!isBot && type !== "system") {
+        state.lastActivityTime = Date.now();
+      }
+
+      const packet = { kind: "chat", message: msg };
+
+      if (state.transportMode === "ably") {
+        if (state.ablyChannel) {
+          state.ablyChannel.publish("chat-packet", packet).catch((err) => {
+            logDiagnostic(`Ably publish warn: ${err.message || err}`, true);
+          });
+        }
+        if (state.isRoomHost && !isBot && type !== "system") {
+          evaluateGoofballReply(text, msg.sender);
+        }
+        return;
+      }
+
+      if (state.isRoomHost) {
+        state.guestConnections.forEach((conn) => {
+          if (conn.open) conn.send(packet);
+        });
+        if (!isBot && type !== "system") {
+          evaluateGoofballReply(text, msg.sender);
+        }
+      } else if (state.hostConnection && state.hostConnection.open) {
+        state.hostConnection.send(packet);
+      }
+    }
+
+    /**
+     * Primary Connection Entry:
+     * Detects iframe sandboxes (like Canvas Preview) where WebSockets are blocked
+     * and automatically routes straight to Ably HTTPS/XHR backup, while using PeerJS
+     * first on standard top-level webpages (like ship.page).
+     */
+    function connectToRoom(roomName, forceAbly = false) {
+      cleanupConnections();
+      state.room = roomName;
+      updateRoomLabels();
+
+      const isSandboxedFrame = (() => {
+        try { return window.self !== window.top; } catch (_) { return true; }
+      })();
+
+      if (forceAbly || isSandboxedFrame) {
+        if (isSandboxedFrame && !forceAbly) {
+          logDiagnostic("Sandboxed preview detected -> auto-switching to Ably HTTPS backup.");
+        }
+        connectWithAblyBackup(roomName);
+        return;
+      }
+
+      state.transportMode = "peerjs";
+      const hostPeerId = getHostPeerId(roomName);
+      updateStatusUI("connecting", "Connecting via PeerJS...", `Checking room #${roomName}...`);
+
+      let peer;
+      try {
+        peer = new Peer(hostPeerId, { debug: 1 });
+      } catch (err) {
+        logDiagnostic(`PeerJS blocked (${err.message}); failing over to Ably backup...`, true);
+        connectWithAblyBackup(roomName);
+        return;
+      }
+
+      state.peer = peer;
+
+      peer.on("open", () => {
+        state.isRoomHost = true;
+        state.onlineMembers.set(state.clientId, {
+          clientId: state.clientId,
+          name: state.username,
+          isHost: true
+        });
+        renderOnlineUsers();
+        updateStatusUI("connected", "Connected (PeerJS Host)", `Hosting #${state.room} P2P`);
+        appendMessageToUI({
+          id: "sys-host-" + Date.now(),
+          type: "system",
+          text: `Connected via PeerJS as Room Host for #${state.room}.`
+        });
+        startRoomTimers();
+      });
+
+      peer.on("connection", (conn) => {
+        if (!state.isRoomHost) return;
+        state.guestConnections.set(conn.peer, conn);
+        logDiagnostic(`Peer joined: ${conn.peer}`);
+
+        conn.on("data", (data) => handleIncomingPacket(data, conn));
+
+        conn.on("close", () => {
+          state.guestConnections.delete(conn.peer);
+          if (conn._clientId && state.onlineMembers.has(conn._clientId)) {
+            const leftUser = state.onlineMembers.get(conn._clientId);
+            state.onlineMembers.delete(conn._clientId);
+            broadcastRosterFromHost();
+            publishChatMessage({
+              type: "system",
+              text: `${leftUser.name} left #${state.room}`
+            });
+          }
+        });
+      });
+
+      peer.on("error", (err) => {
+        if (err.type === "unavailable-id") {
+          logDiagnostic(`Room #${state.room} already hosted; connecting as PeerJS Guest...`);
+          try { peer.destroy(); } catch (_) {}
+          connectAsPeerGuest(roomName);
+        } else {
+          // Automatic Failover to Ably Backup if PeerJS WebSocket is blocked!
+          logDiagnostic(`PeerJS failed (${err.type || err.message}); failing over to Ably backup...`, true);
+          connectWithAblyBackup(roomName);
+        }
+      });
+    }
+
+    function connectAsPeerGuest(roomName) {
+      const hostPeerId = getHostPeerId(roomName);
+      const guestPeer = new Peer({ debug: 1 });
+      state.peer = guestPeer;
+      state.isRoomHost = false;
+
+      guestPeer.on("open", () => {
+        updateStatusUI("connecting", "Joining PeerJS Host...", `Dialing #${roomName}...`);
+        const conn = guestPeer.connect(hostPeerId, { reliable: true });
+        state.hostConnection = conn;
+
+        conn.on("open", () => {
+          updateStatusUI("connected", "Connected (PeerJS Guest)", `Synced with #${state.room} host`);
+          conn.send({
+            kind: "hello",
+            clientId: state.clientId,
+            name: state.username
+          });
+        });
+
+        conn.on("data", (data) => handleIncomingPacket(data, conn));
+
+        conn.on("close", () => {
+          updateStatusUI("connecting", "Host Left — Migrating...", "Re-electing new Room Host...");
+          state.reconnectTimer = setTimeout(() => {
+            connectToRoom(state.room);
+          }, 600 + Math.random() * 800);
+        });
+
+        conn.on("error", (err) => {
+          logDiagnostic(`PeerJS Guest error (${err.message}); failing over to Ably...`, true);
+          connectWithAblyBackup(roomName);
+        });
+      });
+
+      guestPeer.on("error", (err) => {
+        if (err.type === "peer-unavailable") {
+          connectToRoom(roomName);
+        } else {
+          logDiagnostic(`PeerJS Guest signaling blocked (${err.type}); failing over to Ably...`, true);
+          connectWithAblyBackup(roomName);
+        }
+      });
+    }
+
+    /**
+     * Backup Transport: Ably Pub/Sub over HTTPS (`xhr_polling`)
+     * Works even inside sandboxed iframes or networks where WebSockets are blocked.
+     */
+    async function connectWithAblyBackup(roomName) {
+      cleanupConnections();
+      state.transportMode = "ably";
+      state.room = roomName;
+      updateRoomLabels();
+      updateStatusUI("connecting", "Connecting (Ably Backup)...", `Using HTTPS transport for #${roomName}...`);
+
+      try {
+        if (typeof AblyPubSub === "undefined") {
+          throw new Error("Ably SDK failed to load from CDN.");
+        }
+
+        const client = AblyPubSub.createClient({
+          key: ABLY_BACKUP_KEY,
+          clientId: state.clientId,
+          transports: ["xhr_polling"]
+        });
+        state.ablyClient = client;
+
+        client.connection.on("connected", () => {
+          state.isRoomHost = true;
+          updateStatusUI("connected", "Connected (Ably Backup)", `Live via HTTPS polling in #${state.room}`);
+          sendAblyPresenceHeartbeat();
+          startRoomTimers();
+        });
+
+        client.connection.on("failed", (stateChange) => {
+          const reason = stateChange?.reason?.message || "Ably auth/network failed";
+          state.isRoomHost = true;
+          updateStatusUI("failed", "Ably Backup Failed", `${reason} (Local bots active)`);
+          startRoomTimers();
+        });
+
+        const channel = client.channels.get(`nightlight-${roomName}`);
+        state.ablyChannel = channel;
+
+        await channel.subscribe("chat-packet", (incoming) => {
+          const packet = incoming.data;
+          if (!packet || !packet.message) return;
+          if (packet.message.senderId === state.clientId) return;
+          appendMessageToUI(packet.message);
+          if (!packet.message.isBot && packet.message.type !== "system") {
+            state.lastActivityTime = Date.now();
+            if (state.isRoomHost) {
+              evaluateGoofballReply(packet.message.text, packet.message.sender);
+            }
+          }
+        });
+
+        await channel.subscribe("presence-ping", (incoming) => {
+          const info = incoming.data;
+          if (!info || !info.clientId) return;
+          state.onlineMembers.set(info.clientId, {
+            clientId: info.clientId,
+            name: info.name,
+            isHost: false,
+            lastSeen: Date.now()
+          });
+          pruneAblyMembers();
+        });
+
+        state.ablyHeartbeatTimer = setInterval(() => {
+          sendAblyPresenceHeartbeat();
+          pruneAblyMembers();
+        }, 12000);
+      } catch (err) {
+        state.isRoomHost = true;
+        updateStatusUI("failed", "Offline / Local Mode", err.message || "Could not reach Ably.");
+        startRoomTimers();
+      }
+    }
+
+    function sendAblyPresenceHeartbeat() {
+      if (state.transportMode !== "ably" || !state.ablyChannel) return;
+      state.onlineMembers.set(state.clientId, {
+        clientId: state.clientId,
+        name: state.username,
+        isHost: state.isRoomHost,
+        lastSeen: Date.now()
+      });
+      renderOnlineUsers();
+      state.ablyChannel.publish("presence-ping", {
+        clientId: state.clientId,
+        name: state.username
+      }).catch(() => {});
+    }
+
+    function pruneAblyMembers() {
+      const now = Date.now();
+      let lowestId = state.clientId;
+      for (const [id, member] of state.onlineMembers.entries()) {
+        if (id !== state.clientId && member.lastSeen && now - member.lastSeen > 30000) {
+          state.onlineMembers.delete(id);
+        } else if (id < lowestId) {
+          lowestId = id;
+        }
+      }
+      state.isRoomHost = (lowestId === state.clientId);
+      hostBadgeEl.classList.toggle("hidden", !state.isRoomHost);
+      renderOnlineUsers();
+    }
+
+    // --- Bot Logic (Single-Host Execution + Manual Triggers) ---
+    function clearTimers() {
+      if (state.vortexTimer) clearInterval(state.vortexTimer);
+      if (state.idleCheckTimer) clearInterval(state.idleCheckTimer);
+      if (state.sussyTimer) clearInterval(state.sussyTimer);
+      state.vortexTimer = null;
+      state.idleCheckTimer = null;
+      state.sussyTimer = null;
+    }
+
+    function startRoomTimers() {
+      clearTimers();
+
+      // 1. Vortex: Random verified fact every 6.5 minutes (390,000 ms)
+      state.vortexTimer = setInterval(() => {
+        if (state.isRoomHost) triggerVortexFact();
+      }, 390000);
+
+      // 2. GoofBall6758: Check every 30s if chat has been idle for 10 minutes (600,000 ms)
+      state.idleCheckTimer = setInterval(() => {
+        if (!state.isRoomHost) return;
+        if (Date.now() - state.lastActivityTime >= 600000) {
+          state.lastActivityTime = Date.now();
+          const line = GOOFBALL_IDLE_MESSAGES[Math.floor(Math.random() * GOOFBALL_IDLE_MESSAGES.length)];
+          publishChatMessage({
+            sender: "GoofBall6758",
+            senderId: "bot-goofball",
+            text: line,
+            isBot: true
+          });
+        }
+      }, 30000);
+
+      // 3. Sussybaka12: Periodic chaos every ~4.5 minutes
+      state.sussyTimer = setInterval(() => {
+        if (state.isRoomHost) triggerSussyChaos();
+      }, 270000);
+    }
+
+    function triggerVortexFact() {
+      const fact = VORTEX_FACTS[Math.floor(Math.random() * VORTEX_FACTS.length)];
+      publishChatMessage({
+        sender: "Vortex",
+        senderId: "bot-vortex",
+        text: `💡 Fact: ${fact}`,
+        isBot: true
+      });
+    }
+
+    function evaluateGoofballReply(userText, senderName) {
+      const lower = userText.toLowerCase();
+      for (const entry of GOOFBALL_LEXICON) {
+        if (entry.keywords.some((kw) => lower.includes(kw))) {
+          const reply = entry.replies[Math.floor(Math.random() * entry.replies.length)];
+          setTimeout(() => {
+            publishChatMessage({
+              sender: "GoofBall6758",
+              senderId: "bot-goofball",
+              text: `@${senderName} ${reply}`,
+              isBot: true
+            });
+          }, 700);
+          return;
+        }
+      }
+    }
+
+    function triggerGoofballManual() {
+      const roast = GOOFBALL_FALLBACK_ROASTS[Math.floor(Math.random() * GOOFBALL_FALLBACK_ROASTS.length)];
+      publishChatMessage({
+        sender: "GoofBall6758",
+        senderId: "bot-goofball",
+        text: `@${state.username} ${roast}`,
+        isBot: true
+      });
+    }
+
+    function triggerSussyChaos() {
+      const members = Array.from(state.onlineMembers.values());
+      const targetObj = members[Math.floor(Math.random() * members.length)];
+      const targetName = targetObj ? targetObj.name : state.username;
+      const template = SUSSYBAKA_CHAOS[Math.floor(Math.random() * SUSSYBAKA_CHAOS.length)];
+      const line = template.replace("{target}", targetName);
+
+      publishChatMessage({
+        sender: "Sussybaka12",
+        senderId: "bot-sussybaka",
+        text: line,
+        isBot: true
+      });
+    }
+
+    // --- Event Listeners ---
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.value = "";
+      publishChatMessage({
+        sender: state.username,
+        senderId: state.clientId,
+        text,
+        isBot: false
+      });
+    });
+
+    joinRoomBtn.addEventListener("click", () => {
+      const cleanRoom = roomInput.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "") || "nightlight-lobby";
+      if (cleanRoom === state.room) return;
+      messagesContainer.innerHTML = "";
+      state.seenMessageIds.clear();
+      const newUrl = `${window.location.pathname}?room=${encodeURIComponent(cleanRoom)}`;
+      window.history.replaceState({}, "", newUrl);
+      connectToRoom(cleanRoom);
+      closeMobileSidebar();
+    });
+
+    usernameInput.value = state.username;
+    saveNameBtn.addEventListener("click", () => {
+      const newName = usernameInput.value.trim().slice(0, 20);
+      if (!newName) return;
+      state.username = newName;
+      localStorage.setItem("nl_username", newName);
+      renderOnlineUsers();
+      if (state.transportMode === "ably") {
+        sendAblyPresenceHeartbeat();
+      } else if (state.isRoomHost) {
+        broadcastRosterFromHost();
+      } else if (state.hostConnection && state.hostConnection.open) {
+        state.hostConnection.send({
+          kind: "rename",
+          clientId: state.clientId,
+          name: newName
+        });
+      }
+      showToast(`Nickname updated to ${newName}`);
+    });
+
+    forceAblyBtn.addEventListener("click", () => {
+      connectToRoom(state.room, true);
+      showToast("Switched to Ably HTTPS Backup");
+    });
+
+    retryPeerBtn.addEventListener("click", () => {
+      connectToRoom(state.room, false);
+      showToast("Retrying PeerJS P2P connection...");
+    });
+
+    copyInviteBtn.addEventListener("click", () => {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.room)}`;
+      const tempInput = document.createElement("input");
+      tempInput.value = inviteUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      copyInviteLabel.textContent = "Invite Link Copied!";
+      showToast("Room invite link copied to clipboard");
+      setTimeout(() => {
+        copyInviteLabel.textContent = "Copy Room Invite Link";
+      }, 2000);
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      messagesContainer.innerHTML = "";
+      showToast("Chat feed cleared locally");
+    });
+
+    document.querySelectorAll("[data-bot-trigger]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bot = btn.getAttribute("data-bot-trigger");
+        if (bot === "vortex") triggerVortexFact();
+        if (bot === "goofball") triggerGoofballManual();
+        if (bot === "sussybaka") triggerSussyChaos();
+        closeMobileSidebar();
+      });
+    });
+
+    // Mobile Drawer Controls
+    function openMobileSidebar() {
+      sidebar.classList.remove("-translate-x-full");
+      sidebarBackdrop.classList.remove("hidden");
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add("-translate-x-full");
+      sidebarBackdrop.classList.add("hidden");
+    }
+    mobileMenuBtn.addEventListener("click", openMobileSidebar);
+    closeSidebarBtn.addEventListener("click", closeMobileSidebar);
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+    window.addEventListener("beforeunload", () => cleanupConnections());
+
+    // --- Boot ---
+    window.addEventListener("DOMContentLoaded", () => {
+      renderOnlineUsers();
+      connectToRoom(state.room);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Chat - Multiplayer Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        discord: {
+                            darkest: '#1e1f22',
+                            darker: '#2b2d31',
+                            base: '#313338',
+                            light: '#383a40',
+                            hover: '#404249',
+                            brand: '#5865f2',
+                            brandHover: '#4752c4',
+                            green: '#23a55a',
+                            muted: '#949ba4',
+                            text: '#dbdee1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek dark UI */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a1b1e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #111214;
+        }
+        
+        /* Message fade-in animation */
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message-animate {
+            animation: fadeInSlide 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-discord-darkest text-discord-text font-sans antialiased min-h-screen flex flex-col select-none sm:select-auto">
+
+    <!-- WEBSITE LANDING PAGE VIEW -->
+    <div id="landing-view" class="flex-1 flex flex-col overflow-y-auto bg-gradient-to-b from-discord-darkest via-discord-darker to-discord-darkest">
+        
+        <!-- Top Website Navigation Bar -->
+        <header class="sticky top-0 z-40 bg-discord-darkest/85 backdrop-blur-md border-b border-white/5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-discord-brand flex items-center justify-center text-white font-bold shadow-lg shadow-discord-brand/25">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
+                    </div>
+                    <span class="font-bold text-white text-lg tracking-tight">Nexus Chat</span>
+                </div>
+
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-discord-muted">
+                    <a href="#features" class="hover:text-white transition-colors">Features</a>
+                    <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+                    <a href="#community" class="hover:text-white transition-colors">Community</a>
+                </nav>
+
+                <div class="flex items-center space-x-3">
+                    <button id="nav-server-btn" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-discord-light hover:bg-discord-hover text-discord-text border border-white/5 transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-discord-green"></span>
+                        <span>Server Config</span>
+                    </button>
+                    <button id="nav-launch-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-discord-brand hover:bg-discord-brandHover text-white shadow-lg shadow-discord-brand/20 transition-all">
+                        Open App
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <div class="max-w-5xl mx-auto text-center space-y-6">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-discord-brand/15 border border-discord-brand/30 text-discord-brand text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-discord-green animate-ping"></span>
+                    <span>Real-Time Cloud Multiplayer Chat</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
+                    Your place to talk, hang out, and build <span class="text-transparent bg-clip-text bg-gradient-to-r from-discord-brand to-indigo-400">real-time communities.</span>
+                </h1>
+
+                <p class="max-w-2xl mx-auto text-base sm:text-lg text-discord-muted leading-relaxed">
+                    Jump straight into live topic channels, customize your identity, see who is online right now, or connect your own Firebase server in seconds—no downloads required.
+                </p>
+
+                <!-- Quick Join Card -->
+                <div class="max-w-md mx-auto pt-4">
+                    <form id="hero-join-form" class="bg-discord-darker/90 p-2 rounded-2xl border border-white/10 shadow-2xl flex flex-col sm:flex-row gap-2">
+                        <input 
+                            type="text" 
+                            id="hero-nickname-input" 
+                            maxlength="24"
+                            placeholder="Pick a display name (optional)..." 
+                            class="flex-1 bg-discord-darkest border border-white/5 rounded-xl px-4 py-3 text-sm text-white placeholder-discord-muted focus:outline-none focus:border-discord-brand"
+                        >
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-discord-brand hover:bg-discord-brandHover text-white font-semibold text-sm shadow-lg transition-all shrink-0 flex items-center justify-center space-x-2">
+                            <span>Launch Chat</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </button>
+                    </form>
+                    <p class="text-xs text-discord-muted mt-2.5">Instant guest access &bull; Synced across devices via Cloud Firestore</p>
+                </div>
+            </div>
+
+            <!-- Interactive Live Preview Mockup -->
+            <div class="max-w-5xl mx-auto mt-14">
+                <div class="rounded-2xl border border-white/10 bg-discord-base shadow-2xl overflow-hidden">
+                    <div class="bg-discord-darkest px-4 py-3 flex items-center justify-between border-b border-white/5">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                            <span class="ml-2 text-xs text-discord-muted font-mono">nexus-hub // #general</span>
+                        </div>
+                        <button id="preview-enter-btn" class="text-xs font-semibold text-discord-brand hover:underline">Click to Enter Live Room &rarr;</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/5 text-left">
+                        <div class="p-4 bg-discord-darker/60 space-y-2 hidden md:block">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-discord-muted px-2">Channels</div>
+                            <div class="px-2.5 py-1.5 rounded-lg bg-discord-hover text-white text-sm font-medium"># general</div>
+                            <div class="px-2.5 py-1.5 rounded-lg text-discord-muted text-sm"># random</div>
+                            <div class="px-2.5 py-1.5 rounded-lg text-discord-muted text-sm"># tech-talk</div>
+                        </div>
+                        <div class="p-5 md:col-span-3 space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-9 h-9 rounded-full bg-discord-brand flex items-center justify-center text-white font-bold text-xs shrink-0">SF</div>
+                                <div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-sm font-semibold text-white">SwiftFox#412</span>
+                                        <span class="text-[11px] text-discord-muted">Today at 1:30 PM</span>
+                                    </div>
+                                    <p class="text-sm text-discord-text mt-0.5">Hey everyone! Who wants to test out the new multiplayer channels?</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-9 h-9 rounded-full bg-discord-green flex items-center justify-center text-white font-bold text-xs shrink-0">CP</div>
+                                <div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-sm font-semibold text-white">CosmicPanda#809</span>
+                                        <span class="text-[11px] text-discord-muted">Today at 1:31 PM</span>
+                                    </div>
+                                    <p class="text-sm text-discord-text mt-0.5">Just joined from my phone—messages sync instantaneously! 👋</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section id="features" class="py-16 px-4 sm:px-6 lg:px-8 bg-discord-darker/40 border-y border-white/5">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Built for fast, seamless group chat</h2>
+                    <p class="text-sm sm:text-base text-discord-muted mt-2">Everything you need to run a multiplayer chat hub right in your browser.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-discord-darker p-6 rounded-2xl border border-white/5 shadow-lg space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-discord-brand/20 text-discord-brand flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Topic Channels</h3>
+                        <p class="text-sm text-discord-muted leading-relaxed">Organize conversations into dedicated channels like #general, #random, or create your own custom rooms on the fly.</p>
+                    </div>
+
+                    <div class="bg-discord-darker p-6 rounded-2xl border border-white/5 shadow-lg space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-discord-green/20 text-discord-green flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Live Online Presence</h3>
+                        <p class="text-sm text-discord-muted leading-relaxed">Real-time member sidebar shows who is active right now and which channel they are currently viewing.</p>
+                    </div>
+
+                    <div class="bg-discord-darker p-6 rounded-2xl border border-white/5 shadow-lg space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Bring Your Own Server</h3>
+                        <p class="text-sm text-discord-muted leading-relaxed">Use the built-in cloud server immediately, or plug in your own Firebase project configuration for a permanent private hub.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works / Community Section -->
+        <section id="how-it-works" class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Chat together in three simple steps</h2>
+                    <p class="text-sm sm:text-base text-discord-muted">No sign-up forms or email verification hurdles. Get your group talking in under 10 seconds.</p>
+                    <ul class="space-y-3 pt-2 text-sm">
+                        <li class="flex items-start space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-discord-brand text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span><strong class="text-white">Pick your nickname & color:</strong> Customize your display name and avatar badge anytime.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-discord-brand text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span><strong class="text-white">Share your app link:</strong> Friends who open your link join the exact same live workspace.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-discord-brand text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span><strong class="text-white">Create channels & chat:</strong> Start new topic rooms and collaborate in real time.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="community" class="bg-discord-darker p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
+                    <h3 class="text-lg font-bold text-white">Community Guidelines</h3>
+                    <p class="text-xs sm:text-sm text-discord-muted leading-relaxed">
+                        Nexus Chat is designed to be a welcoming, safe space for everyone. Keep discussions respectful, avoid spamming channels, and have fun hanging out!
+                    </p>
+                    <div class="pt-2">
+                        <button id="footer-launch-btn" class="w-full py-3 rounded-xl bg-discord-brand hover:bg-discord-brandHover text-white font-semibold text-sm transition-colors shadow-lg">
+                            Enter Nexus Chat Workspace
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Website Footer -->
+        <footer class="mt-auto border-t border-white/5 bg-discord-darkest py-8 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-discord-muted">
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-white">Nexus Chat</span>
+                    <span>&bull;</span>
+                    <span>Real-Time Multiplayer Web Platform</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <button id="footer-server-link" class="hover:text-white transition-colors">Firebase Server Setup</button>
+                    <button id="footer-open-app-link" class="hover:text-white transition-colors">Launch Web App</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Main Application Container (Hidden until user launches chat) -->
+    <div id="app" class="hidden flex-1 h-screen overflow-hidden relative">
+
+        <!-- Mobile Backdrop Overlay -->
+        <div id="mobile-backdrop" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Left Sidebar: Channels & User Profile -->
+        <aside id="left-sidebar" class="fixed inset-y-0 left-0 z-30 w-72 sm:w-64 bg-discord-darker flex flex-col transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-200 ease-in-out border-r border-discord-darkest/60">
+            
+            <!-- Server / Workspace Header -->
+            <div class="h-14 px-4 flex items-center justify-between border-b border-discord-darkest shadow-sm shrink-0">
+                <div class="flex items-center space-x-2.5 overflow-hidden">
+                    <button id="back-to-website-btn" title="Back to Website Home" class="w-8 h-8 rounded-xl bg-discord-brand hover:bg-discord-brandHover flex items-center justify-center text-white font-bold shadow-md shrink-0 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
+                    </button>
+                    <h1 class="font-bold text-white tracking-tight truncate text-base">Nexus Hub</h1>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <button id="open-server-modal-btn" title="Firebase Server Settings" class="flex items-center space-x-1.5 px-2 py-1 rounded-lg bg-discord-darkest/80 hover:bg-discord-hover border border-white/5 transition-colors text-xs text-discord-muted hover:text-white">
+                        <span id="server-status-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                        <span class="hidden sm:inline font-medium">Server</span>
+                    </button>
+                    <button id="close-left-sidebar" class="lg:hidden p-1.5 text-discord-muted hover:text-white rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Server Status Banner -->
+            <div id="server-banner" class="px-3 py-1.5 bg-discord-darkest/60 border-b border-discord-darkest flex items-center justify-between text-[11px] text-discord-muted">
+                <div class="flex items-center space-x-1.5 truncate">
+                    <svg class="w-3.5 h-3.5 text-discord-brand shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    <span id="server-status-text" class="truncate">Connecting to server...</span>
+                </div>
+                <button id="banner-config-btn" class="text-discord-brand hover:underline font-medium shrink-0 ml-2">Config</button>
+            </div>
+
+            <!-- Channels Section -->
+            <div class="flex-1 overflow-y-auto px-2.5 py-4 space-y-6">
+                <div>
+                    <div class="px-2 mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-discord-muted">
+                        <span>Text Channels</span>
+                        <button id="open-create-channel-btn" title="Create Channel" class="hover:text-white p-1 rounded hover:bg-discord-hover transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </button>
+                    </div>
+                    <ul id="channel-list" class="space-y-1">
+                        <!-- Channels injected dynamically -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Current User Profile Footer -->
+            <div class="p-2.5 bg-discord-darkest/90 border-t border-discord-darkest flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="relative shrink-0">
+                        <div id="current-user-avatar" class="w-9 h-9 rounded-full bg-discord-brand flex items-center justify-center text-white font-semibold text-sm shadow">
+                            ?
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-discord-green border-2 border-discord-darkest rounded-full" title="Online"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div id="current-user-name" class="text-sm font-semibold text-white truncate">Connecting...</div>
+                        <div id="current-user-id-display" class="text-[11px] text-discord-muted truncate font-mono" title="Click to copy User ID">ID: ...</div>
+                    </div>
+                </div>
+                <button id="open-profile-modal-btn" title="Edit Profile" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center: Main Chat Area -->
+        <main class="flex-1 flex flex-col min-w-0 bg-discord-base relative">
+            
+            <!-- Top Channel Header -->
+            <header class="h-14 px-4 border-b border-discord-darkest/80 flex items-center justify-between shadow-sm shrink-0 bg-discord-base/95 backdrop-blur z-10">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <button id="open-left-sidebar" class="lg:hidden p-1.5 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <span class="text-discord-muted text-xl font-medium">#</span>
+                        <h2 id="active-channel-name" class="font-bold text-white text-base truncate">general</h2>
+                    </div>
+                    <span class="hidden sm:inline-block h-4 w-[1px] bg-discord-hover mx-2"></span>
+                    <p id="active-channel-desc" class="hidden sm:block text-xs text-discord-muted truncate">Main lobby for general discussion and hangouts</p>
+                </div>
+
+                <div class="flex items-center space-x-2 shrink-0">
+                    <!-- Online count badge & Toggle right sidebar button -->
+                    <button id="home-header-btn" class="hidden sm:inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-discord-muted hover:text-white hover:bg-discord-hover transition-colors" title="Return to Website Home">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        <span>Home</span>
+                    </button>
+                    <button id="toggle-right-sidebar" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-discord-muted hover:text-white hover:bg-discord-hover transition-colors" title="Toggle Member List">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <span id="header-online-count" class="text-xs font-semibold bg-discord-darkest px-1.5 py-0.5 rounded-md text-discord-green">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Scroll Feed -->
+            <div id="messages-container" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth">
+                <!-- Welcome Banner & Messages injected dynamically -->
+                <div id="loading-messages" class="flex flex-col items-center justify-center h-full text-discord-muted space-y-3">
+                    <div class="w-8 h-8 border-4 border-discord-brand border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-sm">Connecting to live chat room...</p>
+                </div>
+            </div>
+
+            <!-- Message Input Form -->
+            <div class="px-4 pb-4 pt-2 shrink-0">
+                <form id="message-form" class="bg-discord-light rounded-xl flex items-center px-3 py-2 shadow-inner border border-white/5 focus-within:border-discord-brand/60 transition-colors">
+                    <button type="button" id="emoji-quick-btn" class="p-2 text-discord-muted hover:text-yellow-400 transition-colors rounded-lg shrink-0" title="Insert Wave">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </button>
+                    <input 
+                        type="text" 
+                        id="message-input" 
+                        placeholder="Message #general" 
+                        autocomplete="off"
+                        maxlength="1000"
+                        disabled
+                        class="flex-1 bg-transparent border-none focus:outline-none text-white placeholder-discord-muted px-2 py-1.5 text-sm sm:text-base disabled:opacity-50"
+                    >
+                    <button 
+                        type="submit" 
+                        id="send-btn"
+                        disabled
+                        class="p-2 bg-discord-brand hover:bg-discord-brandHover disabled:opacity-40 disabled:hover:bg-discord-brand text-white rounded-lg transition-all shrink-0 shadow-sm flex items-center justify-center"
+                        title="Send Message"
+                    >
+                        <svg class="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Online Presence & Members -->
+        <aside id="right-sidebar" class="fixed inset-y-0 right-0 z-30 w-64 bg-discord-darker border-l border-discord-darkest/60 flex flex-col transform translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-in-out">
+            <div class="h-14 px-4 border-b border-discord-darkest flex items-center justify-between shrink-0 md:hidden">
+                <span class="font-bold text-white text-sm">Members</span>
+                <button id="close-right-sidebar" class="p-1.5 text-discord-muted hover:text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-6">
+                <!-- Online Users -->
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-discord-muted mb-3 flex items-center justify-between">
+                        <span>Online — <span id="online-count-label">0</span></span>
+                        <span class="w-2 h-2 rounded-full bg-discord-green animate-pulse"></span>
+                    </h3>
+                    <ul id="online-users-list" class="space-y-2">
+                        <!-- Online users injected here -->
+                    </ul>
+                </div>
+
+                <!-- Recently Active / Offline Users -->
+                <div id="offline-section" class="hidden">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-discord-muted mb-3">
+                        Offline — <span id="offline-count-label">0</span>
+                    </h3>
+                    <ul id="offline-users-list" class="space-y-2 opacity-60">
+                        <!-- Offline users injected here -->
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Modal: Customize Display Name & Avatar Color -->
+    <div id="profile-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-discord-darker border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Customize Your Profile</h3>
+                <button id="close-profile-modal" class="text-discord-muted hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <form id="profile-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-discord-muted mb-1.5">Display Name</label>
+                    <input type="text" id="display-name-input" required maxlength="24" placeholder="Enter your nickname..." class="w-full bg-discord-darkest border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-discord-brand">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-discord-muted mb-2">Avatar Accent Color</label>
+                    <div id="color-picker-grid" class="flex flex-wrap gap-2.5">
+                        <!-- Color swatches injected via JS -->
+                    </div>
+                </div>
+
+                <div class="bg-discord-darkest/80 p-3 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-discord-muted">Your Unique User ID:</span>
+                        <button type="button" id="copy-uid-btn" class="text-xs text-discord-brand hover:underline font-medium">Copy ID</button>
+                    </div>
+                    <p id="modal-full-uid" class="text-xs font-mono text-discord-text mt-1 break-all select-all">Loading...</p>
+                </div>
+
+                <div class="pt-2 flex justify-end space-x-2.5">
+                    <button type="button" id="cancel-profile-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-discord-muted hover:text-white hover:bg-discord-hover transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-discord-brand hover:bg-discord-brandHover text-white shadow-md transition-colors">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create New Channel -->
+    <div id="channel-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-discord-darker border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Create Text Channel</h3>
+                <button id="close-channel-modal" class="text-discord-muted hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <form id="create-channel-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-discord-muted mb-1.5">Channel Name</label>
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-discord-muted font-bold">#</span>
+                        <input type="text" id="new-channel-name" required maxlength="22" placeholder="new-channel" class="w-full bg-discord-darkest border border-white/10 rounded-xl pl-8 pr-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-discord-brand lowercase">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-discord-muted mb-1.5">Topic / Description (Optional)</label>
+                    <input type="text" id="new-channel-desc" maxlength="80" placeholder="What is this channel about?" class="w-full bg-discord-darkest border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-discord-brand">
+                </div>
+
+                <div class="pt-2 flex justify-end space-x-2.5">
+                    <button type="button" id="cancel-channel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-discord-muted hover:text-white hover:bg-discord-hover transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-discord-brand hover:bg-discord-brandHover text-white shadow-md transition-colors">Create Channel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Firebase Server Configuration -->
+    <div id="server-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-discord-darker border border-white/10 rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Firebase Server Settings</h3>
+                        <p id="modal-server-subtitle" class="text-xs text-discord-muted">Connected to Built-in Server</p>
+                    </div>
+                </div>
+                <button id="close-server-modal" class="text-discord-muted hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="bg-discord-darkest/90 border border-white/5 rounded-xl p-3.5 mb-4 text-xs text-discord-text space-y-2">
+                <p class="font-semibold text-white">Connect Your Own Permanent Firebase Server:</p>
+                <ol class="list-decimal list-inside space-y-1 text-discord-muted">
+                    <li>Create a project in the <span class="text-white font-medium">Firebase Console</span> and register a <span class="text-white font-medium">Web App</span>.</li>
+                    <li>Enable <span class="text-white font-medium">Anonymous Sign-In</span> under Authentication &rarr; Sign-in method.</li>
+                    <li>Create a <span class="text-white font-medium">Cloud Firestore</span> database (in Test Mode or with public read/write rules).</li>
+                    <li>Paste your <code class="text-amber-400">firebaseConfig</code> JSON object below and click Connect.</li>
+                </ol>
+            </div>
+            
+            <form id="server-config-form" class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-discord-muted">Firebase Config JSON</label>
+                        <button type="button" id="insert-sample-config-btn" class="text-xs text-discord-brand hover:underline">Insert Template</button>
+                    </div>
+                    <textarea 
+                        id="firebase-config-input" 
+                        rows="7" 
+                        placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app-id",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+                        class="w-full bg-discord-darkest border border-white/10 rounded-xl p-3 text-white font-mono text-xs focus:outline-none focus:border-discord-brand"
+                    ></textarea>
+                    <p id="server-config-error" class="text-xs text-red-400 mt-1.5 hidden"></p>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" id="reset-builtin-server-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-discord-hover hover:bg-white/10 text-discord-text transition-colors">
+                        Use Built-in Server
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" id="cancel-server-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-discord-muted hover:text-white hover:bg-discord-hover transition-colors">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-discord-brand hover:bg-discord-brandHover text-white shadow-md transition-colors">Connect Server</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 z-50 bg-discord-darkest text-white px-4 py-2.5 rounded-xl shadow-xl border border-white/10 text-sm font-medium opacity-0 pointer-events-none transition-opacity duration-300 flex items-center space-x-2">
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- Firebase & Application Logic -->
+    <script type="module">
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. Firebase Server State & Configuration
+        const defaultAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-chat-app';
+        const builtInConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        
+        let app = null;
+        let auth = null;
+        let db = null;
+        let activeAppId = defaultAppId;
+        let isCustomServer = false;
+        let activeCustomConfig = null;
+        let unsubscribeListeners = [];
+        let authUnsubscribe = null;
+
+        // 2. Application State
+        let currentUser = null;
+        let userProfile = {
+            name: '',
+            color: '#5865f2'
+        };
+        let activeChannelId = 'general';
+        let channelsData = [
+            { id: 'general', name: 'general', description: 'Main lobby for general discussion and hangouts' },
+            { id: 'random', name: 'random', description: 'Off-topic memes, music, and random thoughts' },
+            { id: 'tech-talk', name: 'tech-talk', description: 'Coding, gaming, gadgets, and dev chat' }
+        ];
+        let allMessages = [];
+        let allUsersPresence = [];
+        let heartbeatInterval = null;
+
+        const AVATAR_COLORS = [
+            '#5865f2', '#23a55a', '#f0b232', '#f23f43', 
+            '#eb459e', '#00a8fc', '#8b5cf6', '#14b8a6'
+        ];
+
+        // 3. DOM Elements
+        const landingViewEl = document.getElementById('landing-view');
+        const appContainerEl = document.getElementById('app');
+        const channelListEl = document.getElementById('channel-list');
+        const messagesContainerEl = document.getElementById('messages-container');
+        const messageFormEl = document.getElementById('message-form');
+        const messageInputEl = document.getElementById('message-input');
+        const sendBtnEl = document.getElementById('send-btn');
+        const activeChannelNameEl = document.getElementById('active-channel-name');
+        const activeChannelDescEl = document.getElementById('active-channel-desc');
+        
+        const onlineUsersListEl = document.getElementById('online-users-list');
+        const offlineUsersListEl = document.getElementById('offline-users-list');
+        const offlineSectionEl = document.getElementById('offline-section');
+        const onlineCountLabelEl = document.getElementById('online-count-label');
+        const offlineCountLabelEl = document.getElementById('offline-count-label');
+        const headerOnlineCountEl = document.getElementById('header-online-count');
+
+        const currentUserNameEl = document.getElementById('current-user-name');
+        const currentUserAvatarEl = document.getElementById('current-user-avatar');
+        const currentUserIdDisplayEl = document.getElementById('current-user-id-display');
+
+        // Server Status UI Elements
+        const serverStatusDotEl = document.getElementById('server-status-dot');
+        const serverStatusTextEl = document.getElementById('server-status-text');
+        const modalServerSubtitleEl = document.getElementById('modal-server-subtitle');
+
+        // Modals & Drawers
+        const leftSidebar = document.getElementById('left-sidebar');
+        const rightSidebar = document.getElementById('right-sidebar');
+        const mobileBackdrop = document.getElementById('mobile-backdrop');
+        const profileModal = document.getElementById('profile-modal');
+        const channelModal = document.getElementById('channel-modal');
+        const serverModal = document.getElementById('server-modal');
+
+        // 4. Helper Functions
+        async function enterChatWorkspace(customNickname = '') {
+            landingViewEl.classList.add('hidden');
+            appContainerEl.classList.remove('hidden');
+            appContainerEl.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+
+            if (customNickname && customNickname.trim()) {
+                userProfile.name = customNickname.trim().substring(0, 24);
+                updateLocalProfileUI();
+                if (currentUser && db) {
+                    try {
+                        const profileRef = getUserProfileDocRef(currentUser.uid);
+                        await setDoc(profileRef, userProfile, { merge: true });
+                        await syncUserPresence();
+                    } catch (err) {
+                        console.error('Error saving initial nickname:', err);
+                    }
+                }
+            }
+            setTimeout(() => {
+                messagesContainerEl.scrollTop = messagesContainerEl.scrollHeight;
+            }, 50);
+        }
+
+        function returnToLandingWebsite() {
+            appContainerEl.classList.add('hidden');
+            appContainerEl.classList.remove('flex');
+            landingViewEl.classList.remove('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function updateServerStatusUI(state, label) {
+            serverStatusTextEl.textContent = label;
+            modalServerSubtitleEl.textContent = label;
+            serverStatusDotEl.className = 'w-2 h-2 rounded-full shrink-0 ';
+            if (state === 'connected') {
+                serverStatusDotEl.className += 'bg-discord-green animate-pulse';
+            } else if (state === 'connecting') {
+                serverStatusDotEl.className += 'bg-yellow-400 animate-pulse';
+            } else {
+                serverStatusDotEl.className += 'bg-red-500';
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        function formatTimestamp(ts) {
+            if (!ts) return 'Just now';
+            const ms = typeof ts?.toMillis === 'function' ? ts.toMillis() : ts;
+            const date = new Date(ms);
+            const now = new Date();
+            const isToday = date.toDateString() === now.toDateString();
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (isToday) {
+                return `Today at ${timeStr}`;
+            }
+            return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} at ${timeStr}`;
+        }
+
+        function getMessageMillis(msg) {
+            if (!msg || !msg.createdAt) return 0;
+            if (typeof msg.createdAt.toMillis === 'function') return msg.createdAt.toMillis();
+            if (typeof msg.createdAt === 'number') return msg.createdAt;
+            return 0;
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function getInitials(name) {
+            if (!name) return '?';
+            return name.trim().substring(0, 2).toUpperCase();
+        }
+
+        function generateRandomGuestName() {
+            const adjectives = ['Swift', 'Cosmic', 'Neon', 'Pixel', 'Cyber', 'Solar', 'Chill', 'Hyper', 'Lucky', 'Noble'];
+            const nouns = ['Fox', 'Panda', 'Falcon', 'Tiger', 'Otter', 'Wolf', 'Koala', 'Lynx', 'Hawk', 'Bear'];
+            const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const noun = nouns[Math.floor(Math.random() * nouns.length)];
+            const num = Math.floor(100 + Math.random() * 900);
+            return `${adj}${noun}#${num}`;
+        }
+
+        // 5. UI Rendering Functions
+        function updateLocalProfileUI() {
+            currentUserNameEl.textContent = userProfile.name || 'Guest';
+            currentUserAvatarEl.textContent = getInitials(userProfile.name);
+            currentUserAvatarEl.style.backgroundColor = userProfile.color || '#5865f2';
+            if (currentUser) {
+                const shortId = currentUser.uid.substring(0, 8) + '...';
+                currentUserIdDisplayEl.textContent = `ID: ${shortId}`;
+                const modalUidEl = document.getElementById('modal-full-uid');
+                if (modalUidEl) modalUidEl.textContent = currentUser.uid;
+            }
+        }
+
+        function renderChannels() {
+            channelListEl.innerHTML = '';
+            channelsData.forEach(ch => {
+                const isActive = ch.id === activeChannelId;
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <button 
+                        data-channel-id="${escapeHTML(ch.id)}"
+                        class="w-full flex items-center space-x-2 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                            isActive 
+                            ? 'bg-discord-hover text-white shadow-sm' 
+                            : 'text-discord-muted hover:text-discord-text hover:bg-discord-hover/50'
+                        }"
+                    >
+                        <span class="text-lg leading-none ${isActive ? 'text-white' : 'text-discord-muted'}">#</span>
+                        <span class="truncate">${escapeHTML(ch.name)}</span>
+                    </button>
+                `;
+                li.querySelector('button').addEventListener('click', () => {
+                    switchChannel(ch.id);
+                    closeDrawers();
+                });
+                channelListEl.appendChild(li);
+            });
+        }
+
+        function switchChannel(channelId) {
+            activeChannelId = channelId;
+            const channelObj = channelsData.find(c => c.id === channelId) || { id: channelId, name: channelId, description: '' };
+            activeChannelNameEl.textContent = channelObj.name;
+            activeChannelDescEl.textContent = channelObj.description || 'Welcome to #' + channelObj.name;
+            messageInputEl.placeholder = `Message #${channelObj.name}`;
+            renderChannels();
+            renderMessages();
+            syncUserPresence();
+        }
+
+        function renderMessages() {
+            const wasAtBottom = messagesContainerEl.scrollHeight - messagesContainerEl.scrollTop <= messagesContainerEl.clientHeight + 120;
+            const filtered = allMessages
+                .filter(m => m.channelId === activeChannelId)
+                .sort((a, b) => getMessageMillis(a) - getMessageMillis(b));
+
+            const channelObj = channelsData.find(c => c.id === activeChannelId) || { name: activeChannelId, description: '' };
+
+            let html = `
+                <div class="pt-4 pb-6 border-b border-white/5 mb-4">
+                    <div class="w-14 h-14 rounded-2xl bg-discord-hover flex items-center justify-center text-white text-3xl font-bold mb-3 shadow-inner">
+                        #
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-1">Welcome to #${escapeHTML(channelObj.name)}!</h2>
+                    <p class="text-sm text-discord-muted">${escapeHTML(channelObj.description || 'This is the start of the #' + channelObj.name + ' channel.')}</p>
+                </div>
+            `;
+
+            if (filtered.length === 0) {
+                html += `
+                    <div class="text-center py-8 text-discord-muted text-sm">
+                        No messages here yet. Say hello to start the conversation!
+                    </div>
+                `;
+            } else {
+                filtered.forEach((msg, idx) => {
+                    const prevMsg = idx > 0 ? filtered[idx - 1] : null;
+                    const currMs = getMessageMillis(msg);
+                    const prevMs = getMessageMillis(prevMsg);
+                    // Group consecutive messages from same user within 3 minutes
+                    const isGrouped = prevMsg && 
+                                      prevMsg.userId === msg.userId && 
+                                      (currMs - prevMs < 180000);
+
+                    const safeName = escapeHTML(msg.userName || 'Anonymous');
+                    const safeText = escapeHTML(msg.text || '');
+                    const avatarColor = msg.userColor || '#5865f2';
+                    const isOwn = currentUser && msg.userId === currentUser.uid;
+
+                    if (isGrouped) {
+                        html += `
+                            <div class="group flex items-start pl-14 pr-2 py-0.5 hover:bg-discord-darker/40 rounded-lg -mx-2 message-animate">
+                                <span class="w-12 -ml-12 text-[10px] text-discord-muted opacity-0 group-hover:opacity-100 select-none pt-1 text-right pr-3">
+                                    ${new Date(currMs || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                                <p class="text-discord-text text-sm sm:text-[15px] leading-relaxed break-words flex-1">${safeText}</p>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="flex items-start space-x-3.5 pt-2 pb-0.5 px-2 hover:bg-discord-darker/40 rounded-lg -mx-2 message-animate">
+                                <div style="background-color: ${escapeHTML(avatarColor)}" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 shadow mt-0.5">
+                                    ${getInitials(msg.userName)}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-baseline space-x-2">
+                                        <span class="font-semibold text-white text-sm sm:text-[15px] hover:underline cursor-pointer">${safeName}</span>
+                                        ${isOwn ? '<span class="text-[10px] font-semibold uppercase px-1.5 py-0.2 bg-discord-brand/20 text-discord-brand rounded">You</span>' : ''}
+                                        <span class="text-[11px] text-discord-muted">${formatTimestamp(msg.createdAt)}</span>
+                                    </div>
+                                    <p class="text-discord-text text-sm sm:text-[15px] leading-relaxed break-words mt-0.5">${safeText}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            messagesContainerEl.innerHTML = html;
+            if (wasAtBottom) {
+                messagesContainerEl.scrollTop = messagesContainerEl.scrollHeight;
+            }
+        }
+
+        function renderPresence() {
+            const now = Date.now();
+            const ONLINE_THRESHOLD_MS = 45000; // 45 seconds
+
+            const online = [];
+            const offline = [];
+
+            allUsersPresence.forEach(u => {
+                if (!u || !u.userId) return;
+                const isSelf = currentUser && u.userId === currentUser.uid;
+                const isRecent = (now - (u.lastSeen || 0)) < ONLINE_THRESHOLD_MS;
+                if (isSelf || isRecent) {
+                    online.push(u);
+                } else {
+                    offline.push(u);
+                }
+            });
+
+            onlineCountLabelEl.textContent = online.length;
+            headerOnlineCountEl.textContent = online.length;
+            offlineCountLabelEl.textContent = offline.length;
+
+            onlineUsersListEl.innerHTML = online.map(u => {
+                const isSelf = currentUser && u.userId === currentUser.uid;
+                const safeName = escapeHTML(u.name || 'Guest');
+                const safeChannel = escapeHTML(u.activeChannel || 'general');
+                const color = escapeHTML(u.color || '#5865f2');
+                return `
+                    <li class="flex items-center space-x-2.5 px-2 py-1.5 rounded-lg hover:bg-discord-hover/50 transition-colors">
+                        <div class="relative shrink-0">
+                            <div style="background-color: ${color}" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-xs">
+                                ${getInitials(u.name)}
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-discord-green border-2 border-discord-darker rounded-full"></span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-medium text-white truncate flex items-center space-x-1">
+                                <span>${safeName}</span>
+                                ${isSelf ? '<span class="text-[10px] text-discord-muted">(you)</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-discord-muted truncate">in #${safeChannel}</div>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+
+            if (offline.length > 0) {
+                offlineSectionEl.classList.remove('hidden');
+                offlineUsersListEl.innerHTML = offline.map(u => {
+                    const safeName = escapeHTML(u.name || 'Guest');
+                    const color = escapeHTML(u.color || '#5865f2');
+                    return `
+                        <li class="flex items-center space-x-2.5 px-2 py-1.5 rounded-lg">
+                            <div class="relative shrink-0">
+                                <div style="background-color: ${color}" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-xs">
+                                    ${getInitials(u.name)}
+                                </div>
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-discord-muted border-2 border-discord-darker rounded-full"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-medium text-discord-text truncate">${safeName}</div>
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+            } else {
+                offlineSectionEl.classList.add('hidden');
+            }
+        }
+
+        // 6. Firestore Operations & Dynamic Server Connection
+        function clearActiveListeners() {
+            unsubscribeListeners.forEach(unsub => {
+                try { unsub(); } catch (e) {}
+            });
+            unsubscribeListeners = [];
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        }
+
+        function getCollectionPath(collectionName) {
+            // Use strict artifact paths for built-in server, or clean project collections for custom servers
+            if (isCustomServer) {
+                return collection(db, 'nexus_chat_' + collectionName);
+            }
+            return collection(db, 'artifacts', activeAppId, 'public', 'data', collectionName);
+        }
+
+        function getPublicDocRef(collectionName, docId) {
+            if (isCustomServer) {
+                return doc(db, 'nexus_chat_' + collectionName, docId);
+            }
+            return doc(db, 'artifacts', activeAppId, 'public', 'data', collectionName, docId);
+        }
+
+        function getUserProfileDocRef(uid) {
+            if (isCustomServer) {
+                return doc(db, 'nexus_chat_profiles', uid);
+            }
+            return doc(db, 'artifacts', activeAppId, 'users', uid, 'profile', 'settings');
+        }
+
+        async function syncUserPresence() {
+            if (!currentUser || !db) return;
+            try {
+                const presenceRef = getPublicDocRef('presence', currentUser.uid);
+                await setDoc(presenceRef, {
+                    userId: currentUser.uid,
+                    name: userProfile.name,
+                    color: userProfile.color,
+                    activeChannel: activeChannelId,
+                    lastSeen: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.error('Presence sync error:', err);
+            }
+        }
+
+        async function loadOrCreateUserProfile() {
+            if (!currentUser || !db) return;
+            try {
+                const profileRef = getUserProfileDocRef(currentUser.uid);
+                const snap = await getDoc(profileRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    userProfile.name = data.name || generateRandomGuestName();
+                    userProfile.color = data.color || AVATAR_COLORS[0];
+                } else {
+                    userProfile.name = generateRandomGuestName();
+                    userProfile.color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+                    await setDoc(profileRef, userProfile);
+                }
+                updateLocalProfileUI();
+                await syncUserPresence();
+            } catch (err) {
+                console.error('Error loading profile:', err);
+                userProfile.name = generateRandomGuestName();
+                updateLocalProfileUI();
+            }
+        }
+
+        function setupRealtimeListeners() {
+            if (!currentUser || !db) return;
+            clearActiveListeners();
+
+            // Listener 1: Public Channels
+            const channelsCol = getCollectionPath('channels');
+            const unsubChannels = onSnapshot(channelsCol, (snapshot) => {
+                const customChannels = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data && data.name) {
+                        customChannels.push({
+                            id: docSnap.id,
+                            name: data.name,
+                            description: data.description || ''
+                        });
+                    }
+                });
+
+                const defaultIds = ['general', 'random', 'tech-talk'];
+                const merged = [
+                    { id: 'general', name: 'general', description: 'Main lobby for general discussion and hangouts' },
+                    { id: 'random', name: 'random', description: 'Off-topic memes, music, and random thoughts' },
+                    { id: 'tech-talk', name: 'tech-talk', description: 'Coding, gaming, gadgets, and dev chat' }
+                ];
+
+                customChannels.forEach(cc => {
+                    if (!defaultIds.includes(cc.id)) {
+                        merged.push(cc);
+                    }
+                });
+
+                channelsData = merged;
+                renderChannels();
+            }, (error) => {
+                console.error('Channels listener error:', error);
+            });
+            unsubscribeListeners.push(unsubChannels);
+
+            // Listener 2: Public Messages
+            const messagesCol = getCollectionPath('messages');
+            const unsubMessages = onSnapshot(messagesCol, (snapshot) => {
+                const msgs = [];
+                snapshot.forEach(docSnap => {
+                    msgs.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                allMessages = msgs;
+                renderMessages();
+            }, (error) => {
+                console.error('Messages listener error:', error);
+                updateServerStatusUI('error', 'Firestore Permission / Connection Error');
+                showToast('Firestore error: Check database rules.');
+            });
+            unsubscribeListeners.push(unsubMessages);
+
+            // Listener 3: Online Presence
+            const presenceCol = getCollectionPath('presence');
+            const unsubPresence = onSnapshot(presenceCol, (snapshot) => {
+                const users = [];
+                snapshot.forEach(docSnap => {
+                    users.push(docSnap.data());
+                });
+                allUsersPresence = users;
+                renderPresence();
+            }, (error) => {
+                console.error('Presence listener error:', error);
+            });
+            unsubscribeListeners.push(unsubPresence);
+        }
+
+        // 7. Connect / Reconnect Firebase Server Instance
+        async function connectToFirebaseServer(customConfig = null) {
+            clearActiveListeners();
+            if (authUnsubscribe) {
+                authUnsubscribe();
+                authUnsubscribe = null;
+            }
+            currentUser = null;
+            allMessages = [];
+            allUsersPresence = [];
+            messageInputEl.disabled = true;
+            sendBtnEl.disabled = true;
+
+            const configToUse = customConfig || builtInConfig;
+            if (!configToUse || !configToUse.apiKey || !configToUse.projectId) {
+                updateServerStatusUI('error', 'No Valid Firebase Config');
+                messagesContainerEl.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <h3 class="text-white font-bold">Firebase Server Not Configured</h3>
+                        <p class="text-xs text-discord-muted max-w-sm">Click "Config" in the top-left sidebar to connect your Firebase project credentials.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            isCustomServer = Boolean(customConfig);
+            activeCustomConfig = customConfig;
+            updateServerStatusUI('connecting', isCustomServer ? `Connecting to ${configToUse.projectId}...` : 'Connecting to Built-in Server...');
+
+            try {
+                if (app) {
+                    await deleteApp(app).catch(() => {});
+                }
+                const instanceName = isCustomServer ? 'custom-firebase-' + Date.now() : 'builtin-firebase-' + Date.now();
+                app = initializeApp(configToUse, instanceName);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                authUnsubscribe = onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        messageInputEl.disabled = false;
+                        sendBtnEl.disabled = false;
+
+                        const statusLabel = isCustomServer 
+                            ? `Connected: ${configToUse.projectId}` 
+                            : 'Connected to Built-in Server';
+                        updateServerStatusUI('connected', statusLabel);
+
+                        await loadOrCreateUserProfile();
+                        setupRealtimeListeners();
+
+                        // Heartbeat every 15 seconds to keep presence active
+                        if (heartbeatInterval) clearInterval(heartbeatInterval);
+                        heartbeatInterval = setInterval(() => {
+                            syncUserPresence();
+                            renderPresence();
+                        }, 15000);
+                    }
+                });
+
+                if (!isCustomServer && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error('Firebase connection failed:', error);
+                updateServerStatusUI('error', 'Connection Failed');
+                showToast('Failed to connect to Firebase: ' + (error.message || 'Check config'));
+            }
+        }
+
+        // 8. Event Listeners & Interactions
+        // Website Landing Page Navigation & Quick Join
+        document.getElementById('hero-join-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nick = document.getElementById('hero-nickname-input').value;
+            await enterChatWorkspace(nick);
+        });
+
+        document.getElementById('nav-launch-btn').addEventListener('click', () => enterChatWorkspace());
+        document.getElementById('preview-enter-btn').addEventListener('click', () => enterChatWorkspace());
+        document.getElementById('footer-launch-btn').addEventListener('click', () => enterChatWorkspace());
+        document.getElementById('footer-open-app-link').addEventListener('click', () => enterChatWorkspace());
+        document.getElementById('nav-server-btn').addEventListener('click', openServerModal);
+        document.getElementById('footer-server-link').addEventListener('click', openServerModal);
+        document.getElementById('back-to-website-btn').addEventListener('click', returnToLandingWebsite);
+        document.getElementById('home-header-btn').addEventListener('click', returnToLandingWebsite);
+
+        messageFormEl.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+
+            const text = messageInputEl.value.trim();
+            if (!text) return;
+
+            messageInputEl.value = '';
+            messageInputEl.focus();
+
+            try {
+                const messagesCol = getCollectionPath('messages');
+                await addDoc(messagesCol, {
+                    channelId: activeChannelId,
+                    userId: currentUser.uid,
+                    userName: userProfile.name,
+                    userColor: userProfile.color,
+                    text: text,
+                    createdAt: serverTimestamp()
+                });
+                setTimeout(() => {
+                    messagesContainerEl.scrollTop = messagesContainerEl.scrollHeight;
+                }, 50);
+            } catch (err) {
+                console.error('Failed to send message:', err);
+                showToast('Failed to send message. Check Firestore rules.');
+            }
+        });
+
+        // Quick wave button
+        document.getElementById('emoji-quick-btn').addEventListener('click', () => {
+            if (messageInputEl.disabled) return;
+            messageInputEl.value += '👋 ';
+            messageInputEl.focus();
+        });
+
+        // Mobile Sidebar Drawers
+        function closeDrawers() {
+            leftSidebar.classList.add('-translate-x-full');
+            rightSidebar.classList.add('translate-x-full');
+            mobileBackdrop.classList.add('hidden');
+        }
+
+        document.getElementById('open-left-sidebar').addEventListener('click', () => {
+            leftSidebar.classList.remove('-translate-x-full');
+            mobileBackdrop.classList.remove('hidden');
+        });
+        document.getElementById('close-left-sidebar').addEventListener('click', closeDrawers);
+
+        document.getElementById('toggle-right-sidebar').addEventListener('click', () => {
+            const isMobileOrTablet = window.innerWidth < 768;
+            if (isMobileOrTablet) {
+                rightSidebar.classList.remove('translate-x-full');
+                mobileBackdrop.classList.remove('hidden');
+            } else {
+                rightSidebar.classList.toggle('hidden');
+            }
+        });
+        document.getElementById('close-right-sidebar').addEventListener('click', closeDrawers);
+        mobileBackdrop.addEventListener('click', closeDrawers);
+
+        // Profile Modal Logic
+        let selectedColorTemp = userProfile.color;
+        const colorPickerGrid = document.getElementById('color-picker-grid');
+
+        function renderColorSwatches() {
+            colorPickerGrid.innerHTML = AVATAR_COLORS.map(color => `
+                <button 
+                    type="button" 
+                    data-color="${color}"
+                    style="background-color: ${color}"
+                    class="w-8 h-8 rounded-full transition-transform hover:scale-110 flex items-center justify-center ${
+                        selectedColorTemp === color ? 'ring-2 ring-white ring-offset-2 ring-offset-discord-darker scale-110' : ''
+                    }"
+                >
+                    ${selectedColorTemp === color ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                </button>
+            `).join('');
+
+            colorPickerGrid.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedColorTemp = btn.dataset.color;
+                    renderColorSwatches();
+                });
+            });
+        }
+
+        document.getElementById('open-profile-modal-btn').addEventListener('click', () => {
+            document.getElementById('display-name-input').value = userProfile.name;
+            selectedColorTemp = userProfile.color;
+            renderColorSwatches();
+            profileModal.classList.remove('hidden');
+            profileModal.classList.add('flex');
+        });
+
+        function closeProfileModal() {
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+        }
+        document.getElementById('close-profile-modal').addEventListener('click', closeProfileModal);
+        document.getElementById('cancel-profile-btn').addEventListener('click', closeProfileModal);
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const newName = document.getElementById('display-name-input').value.trim();
+            if (!newName) return;
+
+            userProfile.name = newName;
+            userProfile.color = selectedColorTemp;
+            updateLocalProfileUI();
+            closeProfileModal();
+
+            try {
+                const profileRef = getUserProfileDocRef(currentUser.uid);
+                await setDoc(profileRef, userProfile, { merge: true });
+                await syncUserPresence();
+                showToast('Profile updated!');
+            } catch (err) {
+                console.error('Error saving profile:', err);
+                showToast('Could not save profile.');
+            }
+        });
+
+        // Copy Full User ID using execCommand fallback
+        function copyUserIdToClipboard() {
+            if (!currentUser) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = currentUser.uid;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Full User ID copied to clipboard!');
+        }
+
+        document.getElementById('copy-uid-btn').addEventListener('click', copyUserIdToClipboard);
+        currentUserIdDisplayEl.addEventListener('click', copyUserIdToClipboard);
+
+        // Create Channel Modal Logic
+        document.getElementById('open-create-channel-btn').addEventListener('click', () => {
+            document.getElementById('new-channel-name').value = '';
+            document.getElementById('new-channel-desc').value = '';
+            channelModal.classList.remove('hidden');
+            channelModal.classList.add('flex');
+            document.getElementById('new-channel-name').focus();
+        });
+
+        function closeChannelModal() {
+            channelModal.classList.add('hidden');
+            channelModal.classList.remove('flex');
+        }
+        document.getElementById('close-channel-modal').addEventListener('click', closeChannelModal);
+        document.getElementById('cancel-channel-btn').addEventListener('click', closeChannelModal);
+
+        document.getElementById('create-channel-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+
+            const rawName = document.getElementById('new-channel-name').value.trim().toLowerCase();
+            const cleanName = rawName.replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-');
+            const desc = document.getElementById('new-channel-desc').value.trim();
+
+            if (!cleanName) return;
+
+            closeChannelModal();
+
+            try {
+                const channelDocRef = getPublicDocRef('channels', cleanName);
+                await setDoc(channelDocRef, {
+                    name: cleanName,
+                    description: desc || `Channel #${cleanName}`,
+                    createdBy: currentUser.uid,
+                    createdAt: serverTimestamp()
+                });
+                switchChannel(cleanName);
+                showToast(`Created #${cleanName}`);
+            } catch (err) {
+                console.error('Error creating channel:', err);
+                showToast('Failed to create channel.');
+            }
+        });
+
+        // Server Configuration Modal Logic
+        function openServerModal() {
+            const errorEl = document.getElementById('server-config-error');
+            errorEl.classList.add('hidden');
+            if (activeCustomConfig) {
+                document.getElementById('firebase-config-input').value = JSON.stringify(activeCustomConfig, null, 2);
+            }
+            serverModal.classList.remove('hidden');
+            serverModal.classList.add('flex');
+        }
+
+        function closeServerModal() {
+            serverModal.classList.add('hidden');
+            serverModal.classList.remove('flex');
+        }
+
+        document.getElementById('open-server-modal-btn').addEventListener('click', openServerModal);
+        document.getElementById('banner-config-btn').addEventListener('click', openServerModal);
+        document.getElementById('close-server-modal').addEventListener('click', closeServerModal);
+        document.getElementById('cancel-server-btn').addEventListener('click', closeServerModal);
+
+        document.getElementById('insert-sample-config-btn').addEventListener('click', () => {
+            document.getElementById('firebase-config-input').value = JSON.stringify({
+                apiKey: "YOUR_API_KEY",
+                authDomain: "your-project.firebaseapp.com",
+                projectId: "your-project-id",
+                storageBucket: "your-project.appspot.com",
+                messagingSenderId: "000000000000",
+                appId: "1:000000000000:web:0000000000000000"
+            }, null, 2);
+        });
+
+        document.getElementById('reset-builtin-server-btn').addEventListener('click', async () => {
+            closeServerModal();
+            showToast('Switching to Built-in Server...');
+            await connectToFirebaseServer(null);
+        });
+
+        document.getElementById('server-config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawInput = document.getElementById('firebase-config-input').value.trim();
+            const errorEl = document.getElementById('server-config-error');
+            errorEl.classList.add('hidden');
+
+            if (!rawInput) {
+                errorEl.textContent = 'Please paste your Firebase config JSON object.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                // Allow users to paste either pure JSON or JS object snippet from Firebase Console
+                let cleaned = rawInput
+                    .replace(/const\s+firebaseConfig\s*=\s*/g, '')
+                    .replace(/;+\s*$/g, '')
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+                
+                const parsedConfig = JSON.parse(cleaned);
+                if (!parsedConfig.apiKey || !parsedConfig.projectId) {
+                    throw new Error('Config must include at least "apiKey" and "projectId".');
+                }
+
+                closeServerModal();
+                showToast(`Connecting to ${parsedConfig.projectId}...`);
+                await connectToFirebaseServer(parsedConfig);
+            } catch (err) {
+                errorEl.textContent = 'Invalid config format: ' + err.message;
+                errorEl.classList.remove('hidden');
+            }
+        });
+
+        // Start App
+        renderChannels();
+        connectToFirebaseServer(null);
+    </script>
+</body>
+</html>
