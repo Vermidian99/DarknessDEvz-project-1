@@ -1,2 +1,2 @@
 # DarknessDEvz-project-1
-hello
+These games are prototypes anyways ENJOY!
